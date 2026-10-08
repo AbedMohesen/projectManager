@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "Graduation Projects Platform",
+    "tagline": "Automating the Academic Graduation Journey",
+    "university": "Islamic University of Gaza"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "supervisors": "Supervisors",
+    "team": "Team",
+    "stages": "Project Stages",
+    "submissions": "Submissions",
+    "evaluations": "Evaluations",
+    "meetings": "Meetings",
+    "reports": "Reports",
+    "settings": "Settings",
+    "logout": "Logout",
+    "login": "Login",
+    "register": "Register"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "delete": "Delete",
+    "edit": "Edit",
+    "status": "Status",
+    "actions": "Actions",
+    "search": "Search...",
+    "filter": "Filter",
+    "language": "Language",
+    "arabic": "العربية",
+    "english": "English"
+  },
+  "auth": {
+    "university_id": "University ID",
+    "university_email": "University Email",
+    "password": "Password",
+    "password_confirmation": "Confirm Password",
+    "login_title": "Login to Academic Platform",
+    "login_button": "Sign In",
+    "register_title": "Create New University Account"
+  }
+}

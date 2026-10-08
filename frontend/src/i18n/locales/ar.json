@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "منصة مشاريع التخرج الجامعية",
+    "tagline": "تنظيم وأتمتة رحلة مشاريع التخرج الأكاديمية",
+    "university": "الجامعة الإسلامية بغزة"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "supervisors": "المشرفون",
+    "team": "فريق العمل",
+    "stages": "مراحل المشروع",
+    "submissions": "التسليمات",
+    "evaluations": "التقييمات",
+    "meetings": "الاجتماعات",
+    "reports": "التقارير",
+    "settings": "الإعدادات",
+    "logout": "تسجيل الخروج",
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب"
+  },
+  "common": {
+    "loading": "جاري التحميل...",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "submit": "إرسال",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "status": "الحالة",
+    "actions": "الإجراءات",
+    "search": "بحث...",
+    "filter": "تصفية",
+    "language": "اللغة",
+    "arabic": "العربية",
+    "english": "English"
+  },
+  "auth": {
+    "university_id": "الرقم الجامعي",
+    "university_email": "البريد الجامعي",
+    "password": "كلمة المرور",
+    "password_confirmation": "تأكيد كلمة المرور",
+    "login_title": "تسجيل الدخول إلى المنصة الجامعية",
+    "login_button": "دخول",
+    "register_title": "إنشاء حساب جامعي جديد"
+  }
+}

@@ -1,0 +1,127 @@
+
+ملاحظات الملف 4 (API Contract) — 3 نقاط
+
+النقطة الأولى: Tags للعمليات المركبة
+
+الحالة: مقبولة، لكن يُفضّل تحسينها.
+
+التفصيل: بعض العمليات المركبة (transfer, unlock, lock) مدرجة تحت Teams فقط، مع أن x-roles مختلف. هذا ليس خطأ تقنياً، لكنه قد يجعل التصفح في Swagger UI أقل وضوحاً.
+
+الإجراء المقترح: لا تغيير مطلوب. يمكن إضافة tag فرعي باسم TeamActions لاحقاً إن أردت تمييزاً أوضح بين عمليات الفريق العادية والعمليات المركبة الاستثنائية.
+
+الأثر: منخفض. لا يمنع الاستخدام.
+
+النقطة الثانية: Path Parameters موحّد باسم id
+
+الحالة: صحيح تقنياً، لكن قد يحتاج ضبطاً في Laravel.
+
+التفصيل: جميع المسارات تستخدم {id}:
+
+/users/{id}
+/departments/{id}
+/teams/{id}
+/submissions/{id}
+/evaluations/{id}
+...
+
+المشكلة: Laravel conventions تفضّل Route Model Binding بأسماء صريحة:
+
+Route::get('/users/{user}', ...);
+Route::get('/teams/{team}', ...);
+Route::get('/submissions/{submission}', ...);
+
+عند استخدام {id} فقط، ستحتاج إلى كتابة Route Model Binding يدوياً أو الاعتماد على Route::bind() لكل مورد، بدلاً من الاستفادة من التلقائي (Implicit Route Model Binding).
+
+الإجراء المقترح (اختياري، اختر واحداً):
+
+الخيار أ: الاحتفاظ بـ {id} في OpenAPI، واستخدام {user}, {team}, {submission} في api.php. هذا يعمل، لكن يحتاج انتباهاً عند توثيق الـ API للفريق.
+
+الخيار ب: تحديث OpenAPI لاستخدام {user}, {team}, {submission}, {faculty}, {department}, {academic_term}, {supervisor}, {registration}, {invitation}, {stage}, {stage_template}, {submission_version}, {evaluation}, {conversation}, {meeting}, {meeting_minutes}, {notification}, {audit_log}. هذا أكثر اتساقاً مع Laravel ويعطي تجربة أفضل في Swagger UI.
+
+التوصية: الخيار ب — أكثر اتساقاً، ويمنع الالتباس لاحقاً.
+
+الأثر: منخفض. لا يمنع البدء بالتنفيذ، لكن يُفضّل تصحيحه مبكراً قبل كتابة الـ Controllers.
+
+النقطة الثالثة: حقول nullable خاطئة في بعض Schemas
+
+الحالة: تحتاج تصحيحاً.
+
+التفصيل: بعض الحقول في Components/Schemas معرّفة كـ nullable: false، مع أنها NULLable في مخطط قاعدة البيانات (الملف 1). هذا تعارض بين العقد (API Contract) والمخطط (Database Schema).
+
+الحقول المتأثرة المتوقعة (قائمة أولية):
+
+users.department_id — معرّف NULL في المخطط (بعض الأدوار لا تحتاج قسماً) → يجب أن يكون nullable: true.
+
+users.email_verified_at — NULL → يجب أن يكون nullable: true.
+
+users.last_login_at — NULL → يجب أن يكون nullable: true.
+
+users.last_activity_at — NULL → يجب أن يكون nullable: true.
+
+users.deleted_at — NULL → يجب أن يكون nullable: true.
+
+teams.leader_id — NULL (فريق قيد التشكيل قد لا يكون له قائد بعد) → يجب أن يكون nullable: true.
+
+teams.name — NULL (اسم اختياري) → يجب أن يكون nullable: true.
+
+teams.locked_at — NULL → يجب أن يكون nullable: true.
+
+teams.closed_at — NULL → يجب أن يكون nullable: true.
+
+submissions.submitted_at — NULL → يجب أن يكون nullable: true.
+
+submissions.text_content — NULL → يجب أن يكون nullable: true.
+
+submissions.external_url — NULL → يجب أن يكون nullable: true.
+
+submission_versions.sha256 — NULL → يجب أن يكون nullable: true.
+
+submission_versions.deleted_at — NULL → يجب أن يكون nullable: true.
+
+submission_revision_requests.resolved_at — NULL → يجب أن يكون nullable: true.
+
+evaluations.status — NOT NULL (صحيح).
+
+evaluations.score_numeric — NULL → يجب أن يكون nullable: true.
+
+evaluations.pass_fail — NULL → يجب أن يكون nullable: true.
+
+evaluations.comments — NULL → يجب أن يكون nullable: true.
+
+evaluations.approved_at — NULL → يجب أن يكون nullable: true.
+
+meetings.meeting_url — NULL → يجب أن يكون nullable: true.
+
+meetings.cancelled_at — NULL → يجب أن يكون nullable: true.
+
+meeting_minutes.supervisor_note — NULL → يجب أن يكون nullable: true.
+
+notifications.read_at — NULL → يجب أن يكون nullable: true.
+
+audit_logs.actor_id — NULL (للعمليات النظامية) → يجب أن يكون nullable: true.
+
+audit_logs.old_value — NULL → يجب أن يكون nullable: true.
+
+audit_logs.new_value — NULL → يجب أن يكون nullable: true.
+
+audit_logs.ip_address — NULL → يجب أن يكون nullable: true.
+
+audit_logs.user_agent — NULL → يجب أن يكون nullable: true.
+
+الإجراء المقترح: تصحيح جميع هذه الحقول في ملف OpenAPI لتكون nullable: true حيث ينص المخطط على NULL، مع الحفاظ على nullable: false حيث ينص المخطط على NOT NULL.
+
+الأثر: منخفض تقنياً، لكنه مهم للاتساق. الفريق الذي يستخدم OpenAPI لتوليد الـ Types في TypeScript سيحصل على تعريفات دقيقة فقط إذا كان nullable صحيحاً. بدون هذا التصحيح، قد ينشئ TypeScript types تفترض عدم وجود null، مما يسبب أخطاء وقت التشغيل.
+
+التوصية: تصحيحه قبل استخدام OpenAPI لتوليد Types أو Client SDK.
+
+الخلاصة النهائية للملاحظات الثلاث
+
+الأولوية: النقطة الثالثة (nullable) > النقطة الثانية (Path Parameters) > النقطة الأولى (Tags).
+
+النقطة الثالثة مهمة لأنها تؤثر على توليد الـ Types.
+
+النقطة الثانية مهمة لأنها تؤثر على بنية الكود.
+
+النقطة الأولى تجميلية.
+
+جميعها منخفضة الأثر. لا تمنع البدء بالتنفيذ، لكن يُفضّل تصحيحها في أول أسبوع من التأسيس.

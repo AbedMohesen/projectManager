@@ -1,0 +1,36 @@
+# Environment files
+.env
+.env.backup
+.env.production
+.env.local
+.env.*.local
+
+# Backend - Laravel
+backend/vendor/
+backend/node_modules/
+backend/public/storage
+backend/public/hot
+backend/storage/*.key
+backend/.env
+backend/.phpunit.result.cache
+backend/auth.json
+
+# Frontend - Vite & React
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+frontend/.env.local
+
+# Database SQLite / Temporary
+*.sqlite
+*.sqlite-journal
+*.log
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
