@@ -54,6 +54,21 @@ class SupervisorProfile extends Model
         return $this->hasMany(SupervisorCapacityHistory::class)->orderByDesc('created_at');
     }
 
+    public function registrations(): HasMany
+    {
+        return $this->hasMany(SupervisorRegistration::class, 'supervisor_id');
+    }
+
+    public function activeRegistrations(): HasMany
+    {
+        return $this->hasMany(SupervisorRegistration::class, 'supervisor_id')->where('status', 'active');
+    }
+
+    public function waitlists(): HasMany
+    {
+        return $this->hasMany(Waitlist::class, 'supervisor_id');
+    }
+
     // ─── Scopes ───────────────────────────────────────────────────────────────
 
     public function scopeAccepting(Builder $query): Builder

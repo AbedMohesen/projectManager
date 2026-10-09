@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
   BookOpen,
+  CheckCircle,
   CheckCircle2,
   Clock,
   Edit,
@@ -20,13 +21,21 @@ import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { AdminNav } from '@/components/layout/AdminNav'
+import { AlternativesModal } from '@/components/supervisors/AlternativesModal'
 import {
   useSupervisor,
   useSupervisorCapacityHistory,
   useUpdateSupervisorCapacity,
   useUpdateSupervisorProfile,
 } from '@/hooks/useSupervisors'
+import {
+  useMyRegistration,
+  useRegisterSupervisor,
+  useCancelRegistration,
+  useJoinWaitlist,
+} from '@/hooks/useRegistration'
 import { useAuthStore } from '@/stores/authStore'
+import type { SupervisorProfile } from '@/types/supervisor'
 
 export default function SupervisorProfilePage() {
   const { id } = useParams<{ id: string }>()
@@ -54,6 +63,65 @@ export default function SupervisorProfilePage() {
   const [newCapacity, setNewCapacity] = useState<number>(10)
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionSuccess, setActionSuccess] = useState<string | null>(null)
+
+  // Registration data & mutations (for students)
+  const isStudent = currentUser?.role?.name === 'student'
+  const { data: myRegistration } = useMyRegistration()
+  const registerMutation = useRegisterSupervisor()
+  const cancelMutation = useCancelRegistration()
+  const joinWaitlistMutation = useJoinWaitlist()
+
+  // Registration modal states
+  const [isAlternativesOpen, setIsAlternativesOpen] = useState(false)
+  const [alternativesList, setAlternativesList] = useState<SupervisorProfile[]>([])
+  const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false)
+
+  const isRegisteredWithThisSupervisor =
+    myRegistration?.supervisor_id === supervisorId && myRegistration?.status === 'active'
+
+  // Handle register with supervisor (or alternative)
+  const handleRegister = async (targetId: number = supervisorId) => {
+    setActionError(null)
+    try {
+      await registerMutation.mutateAsync({ supervisor_id: targetId })
+      setIsAlternativesOpen(false)
+      setActionSuccess('تم تسجيلك لدى المشرف الأكاديمي بنجاح!')
+      setTimeout(() => setActionSuccess(null), 5000)
+    } catch (err: any) {
+      if (err.response?.data?.code === 'CAPACITY_FULL') {
+        setAlternativesList(err.response.data.alternatives || [])
+        setIsAlternativesOpen(true)
+      } else {
+        setActionError(err.response?.data?.message || 'فشل إتمام التسجيل.')
+      }
+    }
+  }
+
+  // Handle cancel registration
+  const handleCancelRegistration = async () => {
+    setActionError(null)
+    try {
+      await cancelMutation.mutateAsync()
+      setIsCancelConfirmOpen(false)
+      setActionSuccess('تم إلغاء التسجيل لدى المشرف بنجاح.')
+      setTimeout(() => setActionSuccess(null), 4000)
+    } catch (err: any) {
+      setActionError(err.response?.data?.message || 'فشل إلغاء التسجيل.')
+    }
+  }
+
+  // Handle join waitlist
+  const handleJoinWaitlist = async () => {
+    setActionError(null)
+    try {
+      await joinWaitlistMutation.mutateAsync({ supervisorId })
+      setIsAlternativesOpen(false)
+      setActionSuccess('تمت إضافتك إلى قائمة الانتظار لدى المشرف بنجاح.')
+      setTimeout(() => setActionSuccess(null), 5000)
+    } catch (err: any) {
+      setActionError(err.response?.data?.message || 'فشل الانضمام لقائمة الانتظار.')
+    }
+  }
 
   // Permission checks
   const isOwner = currentUser?.id === profile?.user_id
@@ -361,6 +429,73 @@ export default function SupervisorProfilePage() {
               )}
             </Card>
 
+            {/* Student Registration Action Card (Phase 1.0.5) */}
+            {isStudent && (
+              <Card className="p-6 bg-white border-blue-200 shadow-sm border-2">
+                <div className="flex items-center gap-2 mb-3">
+                  <CheckCircle className="w-5 h-5 text-blue-700" />
+                  <h3 className="text-base font-bold text-slate-900">تسجيل مشروع التخرج</h3>
+                </div>
+
+                {isRegisteredWithThisSupervisor ? (
+                  <div className="space-y-4">
+                    <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs">
+                      <div className="font-bold flex items-center gap-1.5 mb-1 text-sm">
+                        <CheckCircle className="w-4 h-4 text-emerald-600" />
+                        أنت مسجل حالياً لدى هذا المشرف
+                      </div>
+                      <p className="text-emerald-700">
+                        تاريخ الاعتماد:{' '}
+                        {new Date(myRegistration!.registered_at).toLocaleDateString('ar-EG', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })}
+                      </p>
+                    </div>
+
+                    <Button
+                      variant="outline"
+                      className="w-full text-xs text-rose-600 border-rose-200 hover:bg-rose-50 font-semibold"
+                      onClick={() => setIsCancelConfirmOpen(true)}
+                    >
+                      إلغاء التسجيل لدى هذا المشرف
+                    </Button>
+                  </div>
+                ) : myRegistration ? (
+                  <div className="space-y-3">
+                    <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs">
+                      <div className="font-bold mb-1">أنت مسجل بالفعل لدى مشرف آخر</div>
+                      <p className="text-amber-700">
+                        مشرفك الحالي هو:{' '}
+                        <strong>{myRegistration.supervisor?.user?.name || 'مشرف معتمد'}</strong>. للانتقال
+                        إلى هذا المشرف، يجب أولاً إلغاء تسجيلك الحالي.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3.5">
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {profile.is_accepting_registrations
+                        ? 'يمكنك التقدم للتسجيل مباشرة لدى المشرف ما دامت هناك مقاعد شاغرة وفترة التسجيل مفتوحة.'
+                        : 'عذراً، هذا المشرف لا يقبل طلبات تسجيل جديدة حالياً.'}
+                    </p>
+
+                    <Button
+                      variant="primary"
+                      className="w-full bg-blue-800 hover:bg-blue-900 font-bold text-sm shadow-sm py-2.5"
+                      disabled={!profile.is_accepting_registrations || registerMutation.isPending}
+                      loading={registerMutation.isPending}
+                      onClick={() => handleRegister(supervisorId)}
+                    >
+                      <CheckCircle className="w-4 h-4 me-1.5" />
+                      التسجيل لدى هذا المشرف الآن
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            )}
+
             {/* Academic Policy Reminder Card */}
             <Card className="p-5 bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-xl shadow-sm">
               <div className="flex items-center gap-2 mb-2 text-teal-300 text-xs font-bold uppercase tracking-wider">
@@ -479,7 +614,45 @@ export default function SupervisorProfilePage() {
         </div>
       </Modal>
 
+      {/* ─── Modal 3: Alternatives Modal (when capacity full) ──────────────── */}
+      <AlternativesModal
+        isOpen={isAlternativesOpen}
+        onClose={() => setIsAlternativesOpen(false)}
+        supervisorName={displayName}
+        supervisorId={supervisorId}
+        alternatives={alternativesList}
+        onSelectAlternative={(altId) => handleRegister(altId)}
+        onJoinWaitlist={handleJoinWaitlist}
+        isSubmitting={registerMutation.isPending || joinWaitlistMutation.isPending}
+      />
 
+      {/* ─── Modal 4: Cancel Registration Confirmation ────────────────────────── */}
+      <Modal
+        isOpen={isCancelConfirmOpen}
+        onClose={() => setIsCancelConfirmOpen(false)}
+        title="تأكيد إلغاء التسجيل"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-slate-600 leading-relaxed">
+            هل أنت متأكد من رغبتك في إلغاء تسجيلك لدى المشرف <strong>{displayName}</strong>؟
+            عند الإلغاء، سيصبح المقعد شاغراً لطلاب آخرين، وستحتاج إلى اختيار مشرف جديد.
+          </p>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <Button variant="ghost" onClick={() => setIsCancelConfirmOpen(false)}>
+              تراجع
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleCancelRegistration}
+              loading={cancelMutation.isPending}
+              className="text-rose-600 border-rose-300 hover:bg-rose-50 font-semibold"
+            >
+              نعم، إلغاء التسجيل
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }

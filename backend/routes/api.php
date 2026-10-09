@@ -4,6 +4,7 @@ use App\Http\Controllers\AcademicTermController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
@@ -79,4 +80,17 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
 
     // Tags Management
     Route::post('/tags', [TagController::class, 'store'])->name('tags.store');
+
+    // Phase 1.0.5: Supervisor Registrations & Waitlist
+    Route::prefix('registrations')->name('registrations.')->group(function () {
+        Route::post('/',            [RegistrationController::class, 'register'])->name('register');
+        Route::delete('/',          [RegistrationController::class, 'cancel'])->name('cancel');
+        Route::get('/my',           [RegistrationController::class, 'myRegistration'])->name('my');
+        Route::get('/alternatives', [RegistrationController::class, 'alternatives'])->name('alternatives');
+    });
+
+    Route::prefix('waitlists')->name('waitlists.')->group(function () {
+        Route::post('/', [RegistrationController::class, 'joinWaitlist'])->name('join');
+        Route::get('/my', [RegistrationController::class, 'myWaitlist'])->name('my');
+    });
 });

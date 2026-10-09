@@ -1,17 +1,24 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { AdminNav } from '@/components/layout/AdminNav'
-import { Building2, FolderTree, CalendarDays, ArrowLeft, Users, Award } from 'lucide-react'
+import { Building2, FolderTree, CalendarDays, ArrowLeft, Users, Award, CheckCircle, Clock, BookOpen, ShieldCheck } from 'lucide-react'
+import { useMyRegistration, useMyWaitlist } from '@/hooks/useRegistration'
+import { Badge } from '@/components/ui/Badge'
 
 /**
  * DashboardPage — authenticated dashboard.
  * If user is admin, shows navigation shortcuts to academic entities.
+ * If user is student, shows supervisor registration status (Phase 1.0.5).
  */
 export default function DashboardPage() {
   const { user } = useAuth()
   const roleName = user?.role?.name
   const isAdmin = roleName === 'admin'
   const isSupervisor = roleName === 'supervisor'
+  const isStudent = roleName === 'student'
+
+  const { data: myRegistration, isLoading: isLoadingReg } = useMyRegistration()
+  const { data: myWaitlist } = useMyWaitlist()
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -37,19 +44,138 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Supervisors Directory Banner: Only for Students & Admin/Coordinators */}
-        {!isSupervisor && (
+        {/* ─── Student Registration Card / Banner (Phase 1.0.5) ────────────────── */}
+        {isStudent && (
+          <div>
+            {isLoadingReg ? (
+              <div className="p-8 bg-white rounded-2xl border border-slate-200 text-center">
+                <div className="w-8 h-8 border-3 border-blue-700 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <p className="text-xs text-slate-500">جارٍ التحقق من حالة التسجيل الأكاديمي...</p>
+              </div>
+            ) : myRegistration ? (
+              <div className="bg-white border-2 border-emerald-500/40 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="success" className="px-3 py-1 font-bold text-xs bg-emerald-100 text-emerald-800 border-emerald-300">
+                        <CheckCircle className="w-3.5 h-3.5 me-1 text-emerald-600 inline" />
+                        مشرفك الأكاديمي المعتمد
+                      </Badge>
+                      <span className="text-xs text-slate-500 font-mono">
+                        {myRegistration.academic_term?.name || 'الفصل الدراسي النشط'}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                        {myRegistration.supervisor?.user?.name?.replace(/\s*\([^)]*\)/g, '').trim() || 'المشرف الأكاديمي'}
+                      </h2>
+                      <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-1">
+                        <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+                        {myRegistration.supervisor?.user?.department?.name || myRegistration.supervisor?.user?.faculty?.name || 'كلية تكنولوجيا المعلومات'}
+                      </p>
+                    </div>
+
+                    <div className="text-xs text-slate-600 flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                      <span>
+                        تم اعتماد تسجيلك في:{' '}
+                        <strong className="text-slate-800">
+                          {new Date(myRegistration.registered_at).toLocaleDateString('ar-EG', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })}
+                        </strong>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-center gap-3">
+                    <Link
+                      to={`/supervisors/${myRegistration.supervisor_id}`}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-800 text-white hover:bg-blue-900 font-semibold text-xs shadow-xs transition-all"
+                    >
+                      <span>عرض الملف الأكاديمي</span>
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ) : myWaitlist ? (
+              <div className="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-6 sm:p-8 shadow-sm">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div className="space-y-2">
+                    <Badge variant="warning" className="px-3 py-1 font-bold text-xs bg-amber-100 text-amber-900 border-amber-300">
+                      <Clock className="w-3.5 h-3.5 me-1 text-amber-600 inline" />
+                      قيد الانتظار (Waitlist)
+                    </Badge>
+                    <h2 className="text-lg sm:text-xl font-bold text-amber-950">
+                      طلبك قيد الانتظار لدى: {myWaitlist.supervisor?.user?.name?.replace(/\s*\([^)]*\)/g, '').trim()}
+                    </h2>
+                    <p className="text-xs text-amber-800 leading-relaxed">
+                      المقاعد كانت مكتملة عند تسجيلك، وسيتم تصعيدك تلقائياً عند شواغر مقاعد أو مراجعة منسق القسم.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <Link
+                      to={`/supervisors/${myWaitlist.supervisor_id}`}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-800 text-white hover:bg-amber-900 font-semibold text-xs"
+                    >
+                      <span>متابعة الملف</span>
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </Link>
+                    <Link
+                      to="/supervisors"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 font-semibold text-xs"
+                    >
+                      <span>تصفح مشرفين بدلاء</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 rounded-2xl p-6 sm:p-8 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-700/60 text-blue-100 text-xs font-semibold border border-blue-500/30">
+                    <Award className="w-3.5 h-3.5 text-teal-300" />
+                    <span>المرحلة 1.0.5: التسجيل لدى المشرفين الأكاديميين</span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black">
+                    اختر مشرفك الأكاديمي لمشروع التخرج
+                  </h2>
+                  <p className="text-sm text-blue-100/90 leading-relaxed">
+                    استكشف أعضاء الهيئة التدريسية المعتمدين وسجل لدى مشرفك قبل اكتمال السعة الاستيعابية للمقاعد.
+                  </p>
+                </div>
+
+                <Link
+                  to="/supervisors"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-blue-900 hover:bg-blue-50 font-bold text-sm shadow-sm transition-all shrink-0 active:scale-95"
+                >
+                  <Users className="w-4 h-4 text-blue-700" />
+                  <span>فتح دليل المشرفين والتسجيل</span>
+                  <ArrowLeft className="w-4 h-4 text-blue-700" />
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Directory Banner for Admins/Coordinators */}
+        {(isAdmin || roleName === 'coordinator') && (
           <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 rounded-2xl p-6 sm:p-8 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-700/60 text-blue-100 text-xs font-semibold border border-blue-500/30">
                 <Award className="w-3.5 h-3.5 text-teal-300" />
-                <span>المرحلة 1.0.4: المشرفون والمجالات الأكاديمية</span>
+                <span>المشرفون والطاقات الاستيعابية</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black">
-                دليل المشرفين الأكاديميين
+                دليل المشرفين وإدارة السعات
               </h2>
               <p className="text-sm text-blue-100/90 leading-relaxed">
-                استكشف أعضاء الهيئة التدريسية المعتمدين، وتحقق من الطاقة الاستيعابية المتاحة لتسجيل وإشراف المشاريع.
+                استعراض ومتابعة سعات المشرفين الأكاديميين وضبط الطاقات الاستيعابية لمشاريع التخرج.
               </p>
             </div>
 
@@ -58,7 +184,7 @@ export default function DashboardPage() {
               className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-blue-900 hover:bg-blue-50 font-bold text-sm shadow-sm transition-all shrink-0 active:scale-95"
             >
               <Users className="w-4 h-4 text-blue-700" />
-              <span>فتح دليل المشرفين</span>
+              <span>إدارة دليل المشرفين</span>
               <ArrowLeft className="w-4 h-4 text-blue-700" />
             </Link>
           </div>

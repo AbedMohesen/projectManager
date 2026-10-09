@@ -15,6 +15,8 @@ export interface SupervisorProfile {
   capacity: number
   bio: string | null
   is_accepting_registrations: boolean
+  active_registrations_count?: number
+  remaining_capacity?: number
   tags?: Tag[]
   created_at: string
   updated_at: string

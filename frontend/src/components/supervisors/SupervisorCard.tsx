@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom'
-import { BookOpen, ChevronLeft, Mail, Users } from 'lucide-react'
+import { BookOpen, CheckCircle, ChevronLeft, Mail, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
+import { useAuthStore } from '@/stores/authStore'
+import { useMyRegistration } from '@/hooks/useRegistration'
 import type { SupervisorProfile } from '@/types/supervisor'
 
 export interface SupervisorCardProps {
@@ -11,6 +13,12 @@ export interface SupervisorCardProps {
 
 export function SupervisorCard({ profile }: SupervisorCardProps) {
   const navigate = useNavigate()
+  const currentUser = useAuthStore((s) => s.user)
+  const isStudent = currentUser?.role?.name === 'student'
+  const { data: myRegistration } = useMyRegistration()
+  const isMySupervisor = isStudent && myRegistration?.supervisor_id === profile.id
+  const isCapacityFull = profile.capacity <= (profile.active_registrations_count ?? 0)
+
   const user = profile.user
 
   // Clean display name by stripping parenthetical notes e.g. "(أستاذ الذكاء الاصطناعي)"
@@ -28,7 +36,9 @@ export function SupervisorCard({ profile }: SupervisorCardProps) {
   return (
     <Card
       variant="default"
-      className="group flex flex-col justify-between border-slate-200 hover:border-blue-300 hover:shadow-md transition-all duration-200 bg-white"
+      className={`group flex flex-col justify-between border-slate-200 hover:border-blue-300 hover:shadow-md transition-all duration-200 bg-white ${
+        isMySupervisor ? 'ring-2 ring-emerald-500 border-emerald-400' : ''
+      }`}
     >
       <CardContent className="p-6">
         {/* Top Header: Avatar + Name + Status */}
@@ -48,13 +58,26 @@ export function SupervisorCard({ profile }: SupervisorCardProps) {
             </div>
           </div>
 
-          <Badge
-            variant={profile.is_accepting_registrations ? 'success' : 'danger'}
-            dot
-            className="shrink-0 text-xs font-semibold"
-          >
-            {profile.is_accepting_registrations ? 'متاح للتسجيل' : 'التسجيل مغلق'}
-          </Badge>
+          <div className="flex flex-col items-end gap-1.5 shrink-0">
+            {isMySupervisor ? (
+              <Badge variant="success" className="text-xs font-bold flex items-center gap-1 bg-emerald-100 text-emerald-800 border-emerald-200">
+                <CheckCircle className="w-3 h-3 text-emerald-600" />
+                مشرفك المعتمد
+              </Badge>
+            ) : isCapacityFull ? (
+              <Badge variant="warning" className="text-xs font-semibold bg-amber-50 text-amber-800 border-amber-200">
+                المقاعد مكتملة
+              </Badge>
+            ) : (
+              <Badge
+                variant={profile.is_accepting_registrations ? 'success' : 'danger'}
+                dot
+                className="text-xs font-semibold"
+              >
+                {profile.is_accepting_registrations ? 'متاح للتسجيل' : 'التسجيل مغلق'}
+              </Badge>
+            )}
+          </div>
         </div>
 
         {/* Bio Preview */}

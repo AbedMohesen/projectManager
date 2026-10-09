@@ -6,6 +6,7 @@ use App\Enums\UserRoleScope;
 use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -92,6 +93,21 @@ class User extends Authenticatable
     public function supervisorProfile(): HasOne
     {
         return $this->hasOne(SupervisorProfile::class);
+    }
+
+    public function supervisorRegistrations(): HasMany
+    {
+        return $this->hasMany(SupervisorRegistration::class, 'student_id');
+    }
+
+    public function activeSupervisorRegistration(): HasOne
+    {
+        return $this->hasOne(SupervisorRegistration::class, 'student_id')->where('status', 'active');
+    }
+
+    public function waitlists(): HasMany
+    {
+        return $this->hasMany(Waitlist::class, 'student_id');
     }
 
     // ─── Helper Methods ───────────────────────────────────────────────────────
