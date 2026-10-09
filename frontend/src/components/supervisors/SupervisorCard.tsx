@@ -1,18 +1,15 @@
 import { useNavigate } from 'react-router-dom'
-import { Award, BookOpen, ChevronLeft, Mail, Users } from 'lucide-react'
+import { BookOpen, ChevronLeft, Mail, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
-import { Tag } from '@/components/ui/Tag'
 import type { SupervisorProfile } from '@/types/supervisor'
 
 export interface SupervisorCardProps {
   profile: SupervisorProfile
-  onTagClick?: (tagId: number) => void
-  selectedTagId?: number
 }
 
-export function SupervisorCard({ profile, onTagClick, selectedTagId }: SupervisorCardProps) {
+export function SupervisorCard({ profile }: SupervisorCardProps) {
   const navigate = useNavigate()
   const user = profile.user
 
@@ -68,7 +65,7 @@ export function SupervisorCard({ profile, onTagClick, selectedTagId }: Superviso
         )}
 
         {/* Capacity Indicator (card-supervisor design token) */}
-        <div className="mb-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
+        <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
           <div className="flex items-center justify-between text-xs font-medium mb-1.5">
             <span className="text-slate-600 flex items-center gap-1">
               <Users className="w-3.5 h-3.5 text-blue-700" />
@@ -81,32 +78,6 @@ export function SupervisorCard({ profile, onTagClick, selectedTagId }: Superviso
               className="bg-blue-800 h-full rounded-full transition-all duration-300"
               style={{ width: `${Math.min(profile.capacity * 8, 100)}%` }}
             />
-          </div>
-        </div>
-
-        {/* Research Domain Tags */}
-        <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-slate-500 flex items-center gap-1">
-            <Award className="w-3.5 h-3.5 text-teal-600" />
-            مجالات الإشراف والاهتمام
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {profile.tags && profile.tags.length > 0 ? (
-              profile.tags.map((tag) => (
-                <Tag
-                  key={tag.id}
-                  variant="teal"
-                  size="sm"
-                  selected={selectedTagId === tag.id}
-                  onClick={() => onTagClick?.(tag.id)}
-                  className="cursor-pointer"
-                >
-                  {tag.name}
-                </Tag>
-              ))
-            ) : (
-              <span className="text-xs text-slate-400 italic">لا توجد وسوم مضافة بعد</span>
-            )}
           </div>
         </div>
       </CardContent>

@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react'
 import {
-  Award,
   GraduationCap,
   RotateCcw,
   Search,
@@ -9,20 +8,15 @@ import {
 import { SupervisorCard } from '@/components/supervisors/SupervisorCard'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { Tag } from '@/components/ui/Tag'
-import { useAllTags, useSupervisors } from '@/hooks/useSupervisors'
+import { useSupervisors } from '@/hooks/useSupervisors'
 import { useQuery } from '@tanstack/react-query'
 import { academicService } from '@/services/academicService'
 
 export default function SupervisorsListPage() {
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedTagId, setSelectedTagId] = useState<number | undefined>(undefined)
   const [facultyId, setFacultyId] = useState<number | undefined>(undefined)
   const [departmentId, setDepartmentId] = useState<number | undefined>(undefined)
   const [onlyAccepting, setOnlyAccepting] = useState<boolean>(false)
-
-  // Fetch all tags for the filter bar
-  const { data: tags = [] } = useAllTags()
 
   // Fetch faculties
   const { data: faculties = [] } = useQuery({
@@ -59,10 +53,9 @@ export default function SupervisorsListPage() {
       search: searchTerm.trim() || undefined,
       faculty_id: facultyId,
       department_id: departmentId,
-      tag_id: selectedTagId,
       is_accepting_registrations: onlyAccepting ? true : undefined,
     }
-  }, [searchTerm, facultyId, departmentId, selectedTagId, onlyAccepting])
+  }, [searchTerm, facultyId, departmentId, onlyAccepting])
 
   // Fetch supervisor profiles
   const { data: supervisorsData, isLoading } = useSupervisors(filterParams)
@@ -72,12 +65,11 @@ export default function SupervisorsListPage() {
     setSearchTerm('')
     setFacultyId(undefined)
     setDepartmentId(undefined)
-    setSelectedTagId(undefined)
     setOnlyAccepting(false)
   }
 
   const hasActiveFilters = Boolean(
-    searchTerm || facultyId || departmentId || selectedTagId || onlyAccepting
+    searchTerm || facultyId || departmentId || onlyAccepting
   )
 
   return (
@@ -92,23 +84,18 @@ export default function SupervisorsListPage() {
                 <span>منصة مشاريع التخرج الأكاديمية</span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                دليل المشرفين الأكاديميين ومجالات الإشراف
+                دليل المشرفين الأكاديميين
               </h1>
               <p className="mt-2 text-base text-blue-100/90 max-w-2xl leading-relaxed">
-                استعرض أعضاء الهيئة التدريسية، مجالات أبحاثهم، والطاقة الاستيعابية المتاحة لتسجيل وإشراف مشاريع التخرج الجامعية.
+                استعرض أعضاء الهيئة التدريسية المعتمدين والطاقة الاستيعابية المتاحة لتسجيل وإشراف مشاريع التخرج الجامعية.
               </p>
             </div>
 
             {/* Quick Stats Pill */}
             <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/15 shrink-0">
-              <div className="text-center px-2">
+              <div className="text-center px-4">
                 <div className="text-2xl font-black text-white">{supervisors.length}</div>
                 <div className="text-xs text-blue-200">مشرف معتمد</div>
-              </div>
-              <div className="w-px h-8 bg-white/20" />
-              <div className="text-center px-2">
-                <div className="text-2xl font-black text-teal-300">{tags.length}</div>
-                <div className="text-xs text-blue-200">مجال بحثي</div>
               </div>
             </div>
           </div>
@@ -128,7 +115,7 @@ export default function SupervisorsListPage() {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="ابحث بالاسم، الكلمات المفتاحية، أو الوسوم..."
+                placeholder="ابحث باسم المشرف..."
                 className="ps-10 h-11 bg-slate-50/50 border-slate-200 focus:bg-white"
               />
             </div>
@@ -196,40 +183,6 @@ export default function SupervisorsListPage() {
               )}
             </div>
           </div>
-
-          {/* ─── Tags Filter Carousel / Bar ──────────────────────────────────── */}
-          <div className="mt-4 pt-4 border-t border-slate-100">
-            <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-slate-500">
-              <Award className="w-3.5 h-3.5 text-teal-600" />
-              <span>تصفية سريعة حسب المجالات البحثية:</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Tag
-                variant="neutral"
-                size="sm"
-                selected={selectedTagId === undefined}
-                onClick={() => setSelectedTagId(undefined)}
-                className="cursor-pointer font-medium"
-              >
-                جميع المجالات ({tags.length})
-              </Tag>
-              {tags.map((tag) => (
-                <Tag
-                  key={tag.id}
-                  variant="teal"
-                  size="sm"
-                  selected={selectedTagId === tag.id}
-                  onClick={() => setSelectedTagId(selectedTagId === tag.id ? undefined : tag.id)}
-                  className="cursor-pointer"
-                >
-                  {tag.name}
-                  {tag.supervisor_profiles_count !== undefined && (
-                    <span className="ms-1 opacity-70 text-[10px]">({tag.supervisor_profiles_count})</span>
-                  )}
-                </Tag>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* ─── Supervisors Grid / List ─────────────────────────────────────────── */}
@@ -261,8 +214,6 @@ export default function SupervisorsListPage() {
               <SupervisorCard
                 key={profile.id}
                 profile={profile}
-                selectedTagId={selectedTagId}
-                onTagClick={(tagId) => setSelectedTagId(selectedTagId === tagId ? undefined : tagId)}
               />
             ))}
           </div>

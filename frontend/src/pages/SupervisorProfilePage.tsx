@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
-  Award,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -10,7 +9,6 @@ import {
   GraduationCap,
   History,
   Mail,
-  Plus,
   Settings,
   Shield,
   User as UserIcon,
@@ -21,11 +19,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
-import { Tag } from '@/components/ui/Tag'
 import {
-  useAddSupervisorTag,
-  useAllTags,
-  useRemoveSupervisorTag,
   useSupervisor,
   useSupervisorCapacityHistory,
   useUpdateSupervisorCapacity,
@@ -45,26 +39,18 @@ export default function SupervisorProfilePage() {
   // Fetch Capacity History
   const { data: capacityHistories = [] } = useSupervisorCapacityHistory(supervisorId)
 
-  // Fetch all domain tags for tag selector modal
-  const { data: allTags = [] } = useAllTags()
-
   // Mutations
   const updateProfileMutation = useUpdateSupervisorProfile(supervisorId)
   const updateCapacityMutation = useUpdateSupervisorCapacity(supervisorId)
-  const addTagMutation = useAddSupervisorTag(supervisorId)
-  const removeTagMutation = useRemoveSupervisorTag(supervisorId)
 
   // Modals state
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false)
   const [isCapacityModalOpen, setIsCapacityModalOpen] = useState(false)
-  const [isAddTagModalOpen, setIsAddTagModalOpen] = useState(false)
 
   // Form states
   const [editBio, setEditBio] = useState('')
   const [editIsAccepting, setEditIsAccepting] = useState(false)
   const [newCapacity, setNewCapacity] = useState<number>(10)
-  const [newTagName, setNewTagName] = useState('')
-  const [selectedExistingTagId, setSelectedExistingTagId] = useState<number | undefined>(undefined)
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionSuccess, setActionSuccess] = useState<string | null>(null)
 
@@ -74,7 +60,6 @@ export default function SupervisorProfilePage() {
     currentUser?.role?.name === 'coordinator' || currentUser?.role?.name === 'admin'
   const canEditProfile = isOwner || isCoordinatorOrAdmin
   const canEditCapacity = isCoordinatorOrAdmin
-  const canManageTags = isOwner || isCoordinatorOrAdmin
 
   // Open Edit Profile modal with current values
   const handleOpenEditProfile = () => {
@@ -119,40 +104,6 @@ export default function SupervisorProfilePage() {
       setTimeout(() => setActionSuccess(null), 4000)
     } catch (err: any) {
       setActionError(err.response?.data?.message || 'فشل تعديل السعة الاستيعابية.')
-    }
-  }
-
-  // Handle Add Tag
-  const handleAddTag = async () => {
-    setActionError(null)
-    const tagName = newTagName.trim()
-    if (!tagName && !selectedExistingTagId) {
-      setActionError('يرجى إدخال اسم الوسم أو اختياره من القائمة.')
-      return
-    }
-
-    try {
-      await addTagMutation.mutateAsync(
-        selectedExistingTagId ? { tag_id: selectedExistingTagId } : { name: tagName }
-      )
-      setNewTagName('')
-      setSelectedExistingTagId(undefined)
-      setIsAddTagModalOpen(false)
-      setActionSuccess('تمت إضافة الوسم إلى ملف المشرف بنجاح.')
-      setTimeout(() => setActionSuccess(null), 4000)
-    } catch (err: any) {
-      setActionError(err.response?.data?.message || 'فشل إضافة الوسم.')
-    }
-  }
-
-  // Handle Remove Tag
-  const handleRemoveTag = async (tagId: number) => {
-    try {
-      await removeTagMutation.mutateAsync(tagId)
-      setActionSuccess('تمت إزالة الوسم من الملف.')
-      setTimeout(() => setActionSuccess(null), 4000)
-    } catch (err: any) {
-      setActionError('فشل حذف الوسم.')
     }
   }
 
@@ -306,52 +257,6 @@ export default function SupervisorProfilePage() {
               </div>
             </Card>
 
-            {/* Research Domains & Tags */}
-            <Card className="p-6 bg-white border-slate-200 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <Award className="w-5 h-5 text-teal-600" />
-                  <h3 className="text-base font-bold text-slate-800">
-                    مجالات الإشراف والمحاور البحثية (Tags)
-                  </h3>
-                </div>
-
-                {canManageTags && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setActionError(null)
-                      setIsAddTagModalOpen(true)
-                    }}
-                    className="text-teal-700 border-teal-200 hover:bg-teal-50 text-xs font-semibold"
-                  >
-                    <Plus className="w-3.5 h-3.5 me-1" />
-                    إضافة وسم
-                  </Button>
-                )}
-              </div>
-
-              <div className="flex flex-wrap gap-2 pt-1">
-                {profile.tags && profile.tags.length > 0 ? (
-                  profile.tags.map((tag) => (
-                    <Tag
-                      key={tag.id}
-                      variant="teal"
-                      size="md"
-                      removable={canManageTags}
-                      onRemove={() => handleRemoveTag(tag.id)}
-                    >
-                      {tag.name}
-                    </Tag>
-                  ))
-                ) : (
-                  <p className="text-sm text-slate-400 italic py-2">
-                    لم يتم ربط أي وسوم بحثية بملف المشرف حتى الآن.
-                  </p>
-                )}
-              </div>
-            </Card>
 
             {/* Capacity Audit History Timeline */}
             <Card className="p-6 bg-white border-slate-200 shadow-sm">
@@ -566,76 +471,7 @@ export default function SupervisorProfilePage() {
         </div>
       </Modal>
 
-      {/* ─── Modal 3: Add Tag Modal ───────────────────────────────────────────── */}
-      <Modal
-        isOpen={isAddTagModalOpen}
-        onClose={() => setIsAddTagModalOpen(false)}
-        title="إضافة وسم لمجالات الإشراف"
-      >
-        <div className="space-y-4">
-          {actionError && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
-              {actionError}
-            </div>
-          )}
 
-          {/* Option A: Select from existing platform tags */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              اختر من قائمة المجالات المتاحة
-            </label>
-            <select
-              value={selectedExistingTagId || ''}
-              onChange={(e) => {
-                const val = e.target.value ? Number(e.target.value) : undefined
-                setSelectedExistingTagId(val)
-                if (val) setNewTagName('')
-              }}
-              className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-700"
-            >
-              <option value="">-- اختر مجالاً مسجلاً مسبقاً --</option>
-              {allTags.map((tag) => (
-                <option key={tag.id} value={tag.id}>
-                  {tag.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="text-center text-xs text-slate-400 font-semibold">— أو —</div>
-
-          {/* Option B: Enter a new tag name */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              كتابة وسم جديد مخصص
-            </label>
-            <Input
-              type="text"
-              value={newTagName}
-              onChange={(e) => {
-                setNewTagName(e.target.value)
-                if (e.target.value) setSelectedExistingTagId(undefined)
-              }}
-              placeholder="مثال: هندسة البيانات، النظم المدمجة..."
-              className="h-11"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-            <Button variant="ghost" onClick={() => setIsAddTagModalOpen(false)}>
-              إلغاء
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleAddTag}
-              loading={addTagMutation.isPending}
-              className="bg-teal-700 hover:bg-teal-800"
-            >
-              إضافة الوسم للملف
-            </Button>
-          </div>
-        </div>
-      </Modal>
     </div>
   )
 }
