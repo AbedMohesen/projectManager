@@ -137,11 +137,11 @@ export default function App() {
               }
             />
 
-            {/* Supervisors Directory & Profiles (Phase 1.0.4) */}
+            {/* Supervisors Directory & Profiles (Phase 1.0.4) — Directory only for students and admin */}
             <Route
               path="/supervisors"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['student', 'admin', 'coordinator']}>
                   <SupervisorsListPage />
                 </ProtectedRoute>
               }

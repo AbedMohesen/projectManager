@@ -9,7 +9,9 @@ import { Building2, FolderTree, CalendarDays, ArrowLeft, Users, Award } from 'lu
  */
 export default function DashboardPage() {
   const { user } = useAuth()
-  const isAdmin = user?.role?.name === 'admin'
+  const roleName = user?.role?.name
+  const isAdmin = roleName === 'admin'
+  const isSupervisor = roleName === 'supervisor'
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -35,30 +37,61 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Phase 1.0.4: Supervisors Banner / Action */}
-        <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 rounded-2xl p-6 sm:p-8 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-700/60 text-blue-100 text-xs font-semibold border border-blue-500/30">
-              <Award className="w-3.5 h-3.5 text-teal-300" />
-              <span>المرحلة 1.0.4: المشرفون والمجالات الأكاديمية</span>
+        {/* Supervisors Directory Banner: Only for Students & Admin/Coordinators */}
+        {!isSupervisor && (
+          <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 rounded-2xl p-6 sm:p-8 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-700/60 text-blue-100 text-xs font-semibold border border-blue-500/30">
+                <Award className="w-3.5 h-3.5 text-teal-300" />
+                <span>المرحلة 1.0.4: المشرفون والمجالات الأكاديمية</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black">
+                دليل المشرفين الأكاديميين
+              </h2>
+              <p className="text-sm text-blue-100/90 leading-relaxed">
+                استكشف أعضاء الهيئة التدريسية المعتمدين، وتحقق من الطاقة الاستيعابية المتاحة لتسجيل وإشراف المشاريع.
+              </p>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black">
-              دليل المشرفين الأكاديميين
-            </h2>
-            <p className="text-sm text-blue-100/90 leading-relaxed">
-              استكشف أعضاء الهيئة التدريسية المعتمدين، وتحقق من الطاقة الاستيعابية المتاحة لتسجيل وإشراف المشاريع.
-            </p>
-          </div>
 
-          <Link
-            to="/supervisors"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-blue-900 hover:bg-blue-50 font-bold text-sm shadow-sm transition-all shrink-0 active:scale-95"
-          >
-            <Users className="w-4 h-4 text-blue-700" />
-            <span>فتح دليل المشرفين</span>
-            <ArrowLeft className="w-4 h-4 text-blue-700" />
-          </Link>
-        </div>
+            <Link
+              to="/supervisors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-blue-900 hover:bg-blue-50 font-bold text-sm shadow-sm transition-all shrink-0 active:scale-95"
+            >
+              <Users className="w-4 h-4 text-blue-700" />
+              <span>فتح دليل المشرفين</span>
+              <ArrowLeft className="w-4 h-4 text-blue-700" />
+            </Link>
+          </div>
+        )}
+
+        {/* Supervisor's Own Academic Profile Banner */}
+        {isSupervisor && (
+          <div className="bg-gradient-to-r from-teal-900 via-teal-800 to-blue-900 rounded-2xl p-6 sm:p-8 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-700/60 text-teal-100 text-xs font-semibold border border-teal-500/30">
+                <Award className="w-3.5 h-3.5 text-teal-300" />
+                <span>الملف الأكاديمي للمشرف</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black">
+                إدارة ملفك الأكاديمي وسعة التسجيل
+              </h2>
+              <p className="text-sm text-teal-100/90 leading-relaxed">
+                تحكم في نبذتك التعريفية، وتابع حالة استقبال طلبات التسجيل، واطلع على الطاقة الاستيعابية المعتمدة لمشاريع التخرج.
+              </p>
+            </div>
+
+            {user?.supervisor_profile_id && (
+              <Link
+                to={`/supervisors/${user.supervisor_profile_id}`}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-teal-900 hover:bg-teal-50 font-bold text-sm shadow-sm transition-all shrink-0 active:scale-95"
+              >
+                <Award className="w-4 h-4 text-teal-700" />
+                <span>عرض وتعديل ملفي الأكاديمي</span>
+                <ArrowLeft className="w-4 h-4 text-teal-700" />
+              </Link>
+            )}
+          </div>
+        )}
 
         {/* Admin Academic Structure Quick Actions */}
         {isAdmin && (

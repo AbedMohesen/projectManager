@@ -7,6 +7,7 @@ import {
   FolderTree,
   CalendarDays,
   Users,
+  Award,
   LogOut,
 } from 'lucide-react'
 import { clsx } from 'clsx'
@@ -18,17 +19,27 @@ export function AdminNav() {
   const { user, logoutMutation } = useAuth()
 
   const roleName = user?.role?.name
+  const isSupervisor = roleName === 'supervisor'
+  const isAdmin = roleName === 'admin'
+  const isCoordinator = roleName === 'coordinator'
 
   const navItems = [
     { name: t('nav.dashboard', 'لوحة التحكم'), path: '/dashboard', icon: LayoutDashboard },
-    { name: t('nav.supervisors', 'دليل المشرفين'), path: '/supervisors', icon: Users },
-    ...(roleName === 'admin'
+    // دليل المشرفين متاح للطلاب والمنسق والإدارة فقط (المشرف لا يحتاجه):
+    ...(!isSupervisor
+      ? [{ name: t('nav.supervisors', 'دليل المشرفين'), path: '/supervisors', icon: Users }]
+      : []),
+    // المشرف يصل مباشرة إلى ملفه الأكاديمي:
+    ...(isSupervisor && user?.supervisor_profile_id
+      ? [{ name: 'ملفي الأكاديمي', path: `/supervisors/${user.supervisor_profile_id}`, icon: Award }]
+      : []),
+    ...(isAdmin
       ? [
           { name: t('academic.faculties', 'الكليات'), path: '/admin/faculties', icon: Building2 },
           { name: t('academic.departments', 'الأقسام'), path: '/admin/departments', icon: FolderTree },
           { name: t('academic.terms', 'الفصول الدراسية'), path: '/admin/academic-terms', icon: CalendarDays },
         ]
-      : roleName === 'coordinator'
+      : isCoordinator
       ? [
           { name: t('academic.terms', 'الفصول الدراسية'), path: '/admin/academic-terms', icon: CalendarDays },
         ]

@@ -126,9 +126,12 @@ export default function SupervisorProfilePage() {
           <Shield className="w-12 h-12 text-rose-600 mx-auto mb-3" />
           <h2 className="text-lg font-bold text-slate-800 mb-1">تعذر العثور على المشرف</h2>
           <p className="text-sm text-slate-500 mb-6">الملف المطلوب غير موجود أو تم حذفه.</p>
-          <Button variant="outline" onClick={() => navigate('/supervisors')}>
+          <Button
+            variant="outline"
+            onClick={() => navigate(currentUser?.role?.name === 'supervisor' ? '/dashboard' : '/supervisors')}
+          >
             <ArrowRight className="w-4 h-4 me-1.5" />
-            العودة إلى دليل المشرفين
+            {currentUser?.role?.name === 'supervisor' ? 'العودة إلى لوحة التحكم' : 'العودة إلى دليل المشرفين'}
           </Button>
         </div>
       </div>
@@ -147,6 +150,8 @@ export default function SupervisorProfilePage() {
     .map((n: string) => n[0])
     .join('') || 'مش'
 
+  const isSupervisorRole = currentUser?.role?.name === 'supervisor'
+
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">
       <AdminNav />
@@ -157,11 +162,11 @@ export default function SupervisorProfilePage() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => navigate('/supervisors')}
+            onClick={() => navigate(isSupervisorRole ? '/dashboard' : '/supervisors')}
             className="text-slate-600 hover:text-slate-900 font-medium"
           >
             <ArrowRight className="w-4 h-4 me-1.5" />
-            العودة إلى دليل المشرفين
+            {isSupervisorRole ? 'العودة إلى لوحة التحكم' : 'العودة إلى دليل المشرفين'}
           </Button>
 
           <div className="flex items-center gap-2">

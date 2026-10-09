@@ -31,6 +31,7 @@ export interface User {
   role: Role
   faculty_id: number
   department_id: number | null    // nullable — admin/coordinator may not have one
+  supervisor_profile_id?: number | null
   faculty?: { id: number; name: string; code: string }
   department?: { id: number; name: string; code: string } | null
   status: UserStatus

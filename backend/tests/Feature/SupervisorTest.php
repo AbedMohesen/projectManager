@@ -175,6 +175,16 @@ class SupervisorTest extends TestCase
             ->assertJsonPath('data.tags.0.name', 'تطوير الويب');
     }
 
+    /** @test */
+    public function supervisor_receives_supervisor_profile_id_in_me_response(): void
+    {
+        $response = $this->actingAs($this->supervisorUser1)
+            ->getJson('/api/v1/auth/me');
+
+        $response->assertOk()
+            ->assertJsonPath('data.supervisor_profile_id', $this->profile1->id);
+    }
+
     // ─── Profile Update & Authorization Tests ─────────────────────────────────
 
     /** @test */

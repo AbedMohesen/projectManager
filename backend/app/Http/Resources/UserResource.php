@@ -29,6 +29,10 @@ class UserResource extends JsonResource
             ],
             'faculty_id'       => $this->faculty_id,
             'department_id'    => $this->department_id,    // nullable
+            'supervisor_profile_id' => $this->when(
+                $this->role?->name === 'supervisor',
+                fn () => $this->supervisorProfile?->id
+            ),
             'status'           => $this->status->value,
             'email_verified_at'=> $this->email_verified_at?->toIso8601String(), // nullable
             'last_login_at'    => $this->last_login_at?->toIso8601String(),     // nullable
