@@ -17,12 +17,22 @@ export function AdminNav() {
   const location = useLocation()
   const { user, logoutMutation } = useAuth()
 
+  const roleName = user?.role?.name
+
   const navItems = [
     { name: t('nav.dashboard', 'لوحة التحكم'), path: '/dashboard', icon: LayoutDashboard },
     { name: t('nav.supervisors', 'دليل المشرفين'), path: '/supervisors', icon: Users },
-    { name: t('academic.faculties', 'الكليات'), path: '/admin/faculties', icon: Building2 },
-    { name: t('academic.departments', 'الأقسام'), path: '/admin/departments', icon: FolderTree },
-    { name: t('academic.terms', 'الفصول الدراسية'), path: '/admin/academic-terms', icon: CalendarDays },
+    ...(roleName === 'admin'
+      ? [
+          { name: t('academic.faculties', 'الكليات'), path: '/admin/faculties', icon: Building2 },
+          { name: t('academic.departments', 'الأقسام'), path: '/admin/departments', icon: FolderTree },
+          { name: t('academic.terms', 'الفصول الدراسية'), path: '/admin/academic-terms', icon: CalendarDays },
+        ]
+      : roleName === 'coordinator'
+      ? [
+          { name: t('academic.terms', 'الفصول الدراسية'), path: '/admin/academic-terms', icon: CalendarDays },
+        ]
+      : []),
   ]
 
   return (

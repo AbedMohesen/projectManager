@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
+import { AdminNav } from '@/components/layout/AdminNav'
 import {
   useSupervisor,
   useSupervisorCapacityHistory,
@@ -148,6 +149,8 @@ export default function SupervisorProfilePage() {
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">
+      <AdminNav />
+
       {/* ─── Top Header Navigation ───────────────────────────────────────────── */}
       <div className="bg-white border-b border-slate-200 py-4 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto flex items-center justify-between">

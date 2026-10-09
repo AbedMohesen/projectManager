@@ -23,14 +23,27 @@ const queryClient = new QueryClient({
 })
 
 /**
- * Route guard: redirects unauthenticated users to /login.
+ * Route guard: redirects unauthenticated users to /login,
+ * and restricts access based on allowed roles.
  */
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
+function ProtectedRoute({
+  children,
+  allowedRoles,
+}: {
+  children: React.ReactNode
+  allowedRoles?: string[]
+}) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const user = useAuthStore((s) => s.user)
   const token = localStorage.getItem('auth_token')
 
   if (!isAuthenticated || !token) {
     return <Navigate to="/login" replace />
+  }
+
+  // If roles are specified and user has a role, verify authorization
+  if (allowedRoles && user?.role?.name && !allowedRoles.includes(user.role.name)) {
+    return <Navigate to="/dashboard" replace />
   }
 
   return <>{children}</>
@@ -98,11 +111,11 @@ export default function App() {
               }
             />
 
-            {/* Admin Academic Structure routes */}
+            {/* Admin Academic Structure routes (Admin only) */}
             <Route
               path="/admin/faculties"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['admin']}>
                   <FacultiesPage />
                 </ProtectedRoute>
               }
@@ -110,7 +123,7 @@ export default function App() {
             <Route
               path="/admin/departments"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['admin']}>
                   <DepartmentsPage />
                 </ProtectedRoute>
               }
@@ -118,7 +131,7 @@ export default function App() {
             <Route
               path="/admin/academic-terms"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['admin', 'coordinator']}>
                   <AcademicTermsPage />
                 </ProtectedRoute>
               }

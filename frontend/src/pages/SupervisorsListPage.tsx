@@ -6,6 +6,7 @@ import {
   Users,
 } from 'lucide-react'
 import { SupervisorCard } from '@/components/supervisors/SupervisorCard'
+import { AdminNav } from '@/components/layout/AdminNav'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useSupervisors } from '@/hooks/useSupervisors'
@@ -74,6 +75,8 @@ export default function SupervisorsListPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-16">
+      <AdminNav />
+
       {/* ─── Hero Academic Banner ────────────────────────────────────────────── */}
       <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white py-12 px-4 sm:px-6 lg:px-8 border-b border-blue-950">
         <div className="max-w-7xl mx-auto">
