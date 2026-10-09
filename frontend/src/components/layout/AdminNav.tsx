@@ -6,6 +6,7 @@ import {
   Building2,
   FolderTree,
   CalendarDays,
+  Users,
   LogOut,
 } from 'lucide-react'
 import { clsx } from 'clsx'
@@ -18,6 +19,7 @@ export function AdminNav() {
 
   const navItems = [
     { name: t('nav.dashboard', 'لوحة التحكم'), path: '/dashboard', icon: LayoutDashboard },
+    { name: t('nav.supervisors', 'دليل المشرفين'), path: '/supervisors', icon: Users },
     { name: t('academic.faculties', 'الكليات'), path: '/admin/faculties', icon: Building2 },
     { name: t('academic.departments', 'الأقسام'), path: '/admin/departments', icon: FolderTree },
     { name: t('academic.terms', 'الفصول الدراسية'), path: '/admin/academic-terms', icon: CalendarDays },

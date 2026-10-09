@@ -88,5 +88,21 @@
     "active": "Active",
     "inactive": "Inactive",
     "current_term": "Active Term"
+  },
+  "supervisors": {
+    "directory_title": "Academic Supervisors Directory",
+    "directory_subtitle": "Explore academic supervisors, research domains, and available capacities for graduation projects",
+    "capacity": "Capacity",
+    "capacity_students": "students",
+    "accepting": "Accepting Registrations",
+    "closed": "Registration Closed",
+    "tags": "Research Domains",
+    "bio": "Biography",
+    "view_profile": "View Profile",
+    "edit_profile": "Edit Profile",
+    "update_capacity": "Update Capacity",
+    "capacity_history": "Capacity History",
+    "add_tag": "Add Tag",
+    "all_tags": "All Domains"
   }
 }

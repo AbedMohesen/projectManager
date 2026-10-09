@@ -10,13 +10,21 @@ import { twMerge } from 'tailwind-merge'
  * States: default | hover | active | disabled | loading
  */
 
-type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline-primary' | 'icon'
-type ButtonSize = 'sm' | 'md' | 'lg'
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'danger'
+  | 'outline-primary'
+  | 'outline'
+  | 'ghost'
+  | 'icon'
+export type ButtonSize = 'sm' | 'md' | 'lg'
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
   isLoading?: boolean
+  loading?: boolean
   loadingText?: string
 }
 
@@ -29,6 +37,10 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-[#b91c1c] text-white border border-[#b91c1c] hover:bg-[#991b1b] active:bg-[#7f1d1d] disabled:opacity-50 disabled:cursor-not-allowed',
   'outline-primary':
     'bg-white text-[#1e40af] border border-[#1e40af] hover:bg-[#eff6ff] active:bg-[#dbeafe] disabled:opacity-50 disabled:cursor-not-allowed',
+  outline:
+    'bg-white text-[#1e40af] border border-[#cbd5e1] hover:bg-[#eff6ff] hover:border-[#1e40af] active:bg-[#dbeafe] disabled:opacity-50 disabled:cursor-not-allowed',
+  ghost:
+    'bg-transparent text-[#334155] border-transparent hover:bg-slate-100 hover:text-[#0f172a] active:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed',
   icon:
     'bg-white text-[#334155] border border-[#e2e8f0] rounded-full hover:bg-[#f1f5f9] disabled:opacity-50 disabled:cursor-not-allowed',
 }
@@ -45,6 +57,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       variant = 'primary',
       size = 'md',
       isLoading = false,
+      loading = false,
       loadingText,
       disabled,
       className,
@@ -53,7 +66,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const isDisabled = disabled || isLoading
+    const isActuallyLoading = isLoading || loading
+    const isDisabled = disabled || isActuallyLoading
 
     return (
       <button
@@ -72,7 +86,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         {...props}
       >
-        {isLoading && (
+        {isActuallyLoading && (
           <svg
             className="animate-spin h-4 w-4 shrink-0"
             xmlns="http://www.w3.org/2000/svg"
@@ -92,7 +106,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             />
           </svg>
         )}
-        {isLoading ? (loadingText ?? children) : children}
+        {isActuallyLoading ? (loadingText ?? children) : children}
       </button>
     )
   }
@@ -101,4 +115,3 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = 'Button'
 
 export { Button }
-export type { ButtonProps, ButtonVariant, ButtonSize }

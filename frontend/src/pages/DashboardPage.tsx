@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { AdminNav } from '@/components/layout/AdminNav'
-import { Building2, FolderTree, CalendarDays, ArrowLeft } from 'lucide-react'
+import { Building2, FolderTree, CalendarDays, ArrowLeft, Users, Award } from 'lucide-react'
 
 /**
  * DashboardPage — authenticated dashboard.
@@ -15,9 +15,9 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <AdminNav />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Welcome Banner */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs mb-8">
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-slate-900">
@@ -33,6 +33,31 @@ export default function DashboardPage() {
               الحساب مفعّل ومتصل بنجاح
             </div>
           </div>
+        </div>
+
+        {/* Phase 1.0.4: Supervisors Banner / Action */}
+        <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 rounded-2xl p-6 sm:p-8 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-700/60 text-blue-100 text-xs font-semibold border border-blue-500/30">
+              <Award className="w-3.5 h-3.5 text-teal-300" />
+              <span>المرحلة 1.0.4: المشرفون والمجالات الأكاديمية</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black">
+              دليل المشرفين الأكاديميين ومجالات الإشراف
+            </h2>
+            <p className="text-sm text-blue-100/90 leading-relaxed">
+              استكشف أعضاء الهيئة التدريسية المعتمدين، مجالاتهم البحثية والوسوم، وتحقق من الطاقة الاستيعابية المتاحة للتسجيل.
+            </p>
+          </div>
+
+          <Link
+            to="/supervisors"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white text-blue-900 hover:bg-blue-50 font-bold text-sm shadow-sm transition-all shrink-0 active:scale-95"
+          >
+            <Users className="w-4 h-4 text-blue-700" />
+            <span>فتح دليل المشرفين</span>
+            <ArrowLeft className="w-4 h-4 text-blue-700" />
+          </Link>
         </div>
 
         {/* Admin Academic Structure Quick Actions */}

@@ -4,6 +4,8 @@ use App\Http\Controllers\AcademicTermController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
+use App\Http\Controllers\SupervisorController;
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 |
 | Phase 1.0.2: Authentication endpoints.
 | Phase 1.0.3: Academic Structure (Faculties, Departments, Academic Terms).
+| Phase 1.0.4: Supervisors & Domain Tags.
 |
 */
 
@@ -33,6 +36,12 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/academic-terms',         [AcademicTermController::class, 'index'])->name('academic-terms.index');
     Route::get('/academic-terms/{academicTerm}', [AcademicTermController::class, 'show'])->name('academic-terms.show');
+
+    // Supervisors & Tags (Read-only browsing for public/students)
+    Route::get('/supervisors',                    [SupervisorController::class, 'index'])->name('supervisors.index');
+    Route::get('/supervisors/{supervisor}',       [SupervisorController::class, 'show'])->name('supervisors.show');
+    Route::get('/supervisors/{supervisor}/tags',  [SupervisorController::class, 'tags'])->name('supervisors.tags');
+    Route::get('/tags',                           [TagController::class, 'index'])->name('tags.index');
 });
 
 // ─── Protected Routes (v1, auth:sanctum) ───────────────────────────────────────
@@ -58,4 +67,16 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::put('/academic-terms/{academicTerm}',             [AcademicTermController::class, 'update'])->name('academic-terms.update');
     Route::delete('/academic-terms/{academicTerm}',          [AcademicTermController::class, 'destroy'])->name('academic-terms.destroy');
     Route::post('/academic-terms/{academicTerm}/activate',   [AcademicTermController::class, 'activate'])->name('academic-terms.activate');
+
+    // Supervisors Management & Operations
+    Route::post('/supervisors',                                [SupervisorController::class, 'store'])->name('supervisors.store');
+    Route::put('/supervisors/{supervisor}',                     [SupervisorController::class, 'update'])->name('supervisors.update');
+    Route::patch('/supervisors/{supervisor}',                   [SupervisorController::class, 'update'])->name('supervisors.patch');
+    Route::post('/supervisors/{supervisor}/capacity',           [SupervisorController::class, 'updateCapacity'])->name('supervisors.updateCapacity');
+    Route::get('/supervisors/{supervisor}/capacity-history',    [SupervisorController::class, 'capacityHistory'])->name('supervisors.capacityHistory');
+    Route::post('/supervisors/{supervisor}/tags',               [SupervisorController::class, 'addTag'])->name('supervisors.addTag');
+    Route::delete('/supervisors/{supervisor}/tags/{tag}',       [SupervisorController::class, 'removeTag'])->name('supervisors.removeTag');
+
+    // Tags Management
+    Route::post('/tags', [TagController::class, 'store'])->name('tags.store');
 });

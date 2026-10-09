@@ -31,6 +31,8 @@ export interface User {
   role: Role
   faculty_id: number
   department_id: number | null    // nullable — admin/coordinator may not have one
+  faculty?: { id: number; name: string; code: string }
+  department?: { id: number; name: string; code: string } | null
   status: UserStatus
   email_verified_at: string | null  // ISO 8601 | null
   last_login_at: string | null      // ISO 8601 | null

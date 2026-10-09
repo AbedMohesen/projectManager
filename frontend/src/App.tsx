@@ -7,9 +7,11 @@ import { useAuthStore } from '@/stores/authStore'
 const LoginPage         = lazy(() => import('@/pages/LoginPage'))
 const RegisterPage      = lazy(() => import('@/pages/RegisterPage'))
 const DashboardPage     = lazy(() => import('@/pages/DashboardPage'))
-const FacultiesPage     = lazy(() => import('@/pages/admin/FacultiesPage'))
-const DepartmentsPage   = lazy(() => import('@/pages/admin/DepartmentsPage'))
-const AcademicTermsPage = lazy(() => import('@/pages/admin/AcademicTermsPage'))
+const FacultiesPage         = lazy(() => import('@/pages/admin/FacultiesPage'))
+const DepartmentsPage       = lazy(() => import('@/pages/admin/DepartmentsPage'))
+const AcademicTermsPage     = lazy(() => import('@/pages/admin/AcademicTermsPage'))
+const SupervisorsListPage   = lazy(() => import('@/pages/SupervisorsListPage'))
+const SupervisorProfilePage = lazy(() => import('@/pages/SupervisorProfilePage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -118,6 +120,24 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <AcademicTermsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Supervisors Directory & Profiles (Phase 1.0.4) */}
+            <Route
+              path="/supervisors"
+              element={
+                <ProtectedRoute>
+                  <SupervisorsListPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/supervisors/:id"
+              element={
+                <ProtectedRoute>
+                  <SupervisorProfilePage />
                 </ProtectedRoute>
               }
             />
