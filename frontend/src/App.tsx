@@ -12,6 +12,8 @@ const DepartmentsPage       = lazy(() => import('@/pages/admin/DepartmentsPage')
 const AcademicTermsPage     = lazy(() => import('@/pages/admin/AcademicTermsPage'))
 const SupervisorsListPage   = lazy(() => import('@/pages/SupervisorsListPage'))
 const SupervisorProfilePage = lazy(() => import('@/pages/SupervisorProfilePage'))
+const MyTeamPage            = lazy(() => import('@/pages/MyTeamPage'))
+const InvitationsPage       = lazy(() => import('@/pages/InvitationsPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -151,6 +153,24 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <SupervisorProfilePage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Team Formation & Invitations (Phase 1.0.6) */}
+            <Route
+              path="/team"
+              element={
+                <ProtectedRoute allowedRoles={['student', 'admin', 'coordinator']}>
+                  <MyTeamPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/invitations"
+              element={
+                <ProtectedRoute allowedRoles={['student']}>
+                  <InvitationsPage />
                 </ProtectedRoute>
               }
             />

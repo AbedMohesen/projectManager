@@ -106,4 +106,9 @@ class SupervisorProfile extends Model
               });
         });
     }
+
+    public function teams(): HasMany
+    {
+        return $this->hasMany(Team::class, 'supervisor_id');
+    }
 }

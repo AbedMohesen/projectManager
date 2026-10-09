@@ -9,6 +9,7 @@ import {
   Users,
   Award,
   LogOut,
+  Mail,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useAuth } from '@/hooks/useAuth'
@@ -23,11 +24,20 @@ export function AdminNav() {
   const isAdmin = roleName === 'admin'
   const isCoordinator = roleName === 'coordinator'
 
+  const isStudent = roleName === 'student'
+
   const navItems = [
     { name: t('nav.dashboard', 'لوحة التحكم'), path: '/dashboard', icon: LayoutDashboard },
     // دليل المشرفين متاح للطلاب والمنسق والإدارة فقط (المشرف لا يحتاجه):
     ...(!isSupervisor
       ? [{ name: t('nav.supervisors', 'دليل المشرفين'), path: '/supervisors', icon: Users }]
+      : []),
+    // الطالب: روابط فريق العمل والدعوات (المرحلة 1.0.6)
+    ...(isStudent
+      ? [
+          { name: 'فريق العمل', path: '/team', icon: GraduationCap },
+          { name: 'الدعوات', path: '/invitations', icon: Mail },
+        ]
       : []),
     // المشرف يصل مباشرة إلى ملفه الأكاديمي:
     ...(isSupervisor && user?.supervisor_profile_id

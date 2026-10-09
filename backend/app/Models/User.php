@@ -110,6 +110,31 @@ class User extends Authenticatable
         return $this->hasMany(Waitlist::class, 'student_id');
     }
 
+    public function teamMemberships(): HasMany
+    {
+        return $this->hasMany(TeamMember::class, 'student_id');
+    }
+
+    public function activeTeamMembership(): HasOne
+    {
+        return $this->hasOne(TeamMember::class, 'student_id')->whereNull('left_at');
+    }
+
+    public function ledTeams(): HasMany
+    {
+        return $this->hasMany(Team::class, 'leader_id');
+    }
+
+    public function receivedInvitations(): HasMany
+    {
+        return $this->hasMany(TeamInvitation::class, 'invited_student_id');
+    }
+
+    public function sentInvitations(): HasMany
+    {
+        return $this->hasMany(TeamInvitation::class, 'invited_by');
+    }
+
     // ─── Helper Methods ───────────────────────────────────────────────────────
 
     /**

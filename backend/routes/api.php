@@ -7,6 +7,8 @@ use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\TagController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TeamInvitationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -92,5 +94,24 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::prefix('waitlists')->name('waitlists.')->group(function () {
         Route::post('/', [RegistrationController::class, 'joinWaitlist'])->name('join');
         Route::get('/my', [RegistrationController::class, 'myWaitlist'])->name('my');
+    });
+
+    // Phase 1.0.6: Teams & Team Formation
+    Route::prefix('teams')->name('teams.')->group(function () {
+        Route::get('/my',                          [TeamController::class, 'getMyTeam'])->name('my');
+        Route::post('/',                           [TeamController::class, 'store'])->name('store');
+        Route::get('/{id}',                        [TeamController::class, 'show'])->name('show');
+        Route::get('/{id}/available-students',     [TeamController::class, 'getAvailableStudents'])->name('availableStudents');
+        Route::post('/{id}/invitations',           [TeamInvitationController::class, 'invite'])->name('invite');
+        Route::delete('/{id}/members/{studentId}', [TeamController::class, 'removeMember'])->name('removeMember');
+        Route::post('/{id}/leave',                 [TeamController::class, 'leave'])->name('leave');
+    });
+
+    // Phase 1.0.6: Team Invitations
+    Route::prefix('invitations')->name('invitations.')->group(function () {
+        Route::get('/my',           [TeamInvitationController::class, 'getMyInvitations'])->name('my');
+        Route::post('/{id}/accept', [TeamInvitationController::class, 'accept'])->name('accept');
+        Route::post('/{id}/reject', [TeamInvitationController::class, 'reject'])->name('reject');
+        Route::delete('/{id}',      [TeamInvitationController::class, 'cancel'])->name('cancel');
     });
 });

@@ -3,12 +3,13 @@ import { useAuth } from '@/hooks/useAuth'
 import { AdminNav } from '@/components/layout/AdminNav'
 import { Building2, FolderTree, CalendarDays, ArrowLeft, Users, Award, CheckCircle, Clock, BookOpen, ShieldCheck } from 'lucide-react'
 import { useMyRegistration, useMyWaitlist } from '@/hooks/useRegistration'
+import { useMyTeam } from '@/hooks/useTeam'
 import { Badge } from '@/components/ui/Badge'
 
 /**
  * DashboardPage — authenticated dashboard.
  * If user is admin, shows navigation shortcuts to academic entities.
- * If user is student, shows supervisor registration status (Phase 1.0.5).
+ * If user is student, shows supervisor registration status (Phase 1.0.5) and team status (Phase 1.0.6).
  */
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -19,6 +20,7 @@ export default function DashboardPage() {
 
   const { data: myRegistration, isLoading: isLoadingReg } = useMyRegistration()
   const { data: myWaitlist } = useMyWaitlist()
+  const { data: myTeam } = useMyTeam()
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -100,6 +102,50 @@ export default function DashboardPage() {
                       <ArrowLeft className="w-3.5 h-3.5" />
                     </Link>
                   </div>
+                </div>
+
+                {/* Phase 1.0.6: Team Formation Status Inside Student Registration */}
+                <div className="mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/70 p-4 rounded-xl">
+                  {myTeam ? (
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Users className="w-4 h-4 text-blue-700" />
+                        <span className="text-xs font-bold text-slate-900">
+                          فريق العمل: {myTeam.name || 'فريق مشروع التخرج'}
+                        </span>
+                        <Badge
+                          variant={myTeam.status === 'locked' ? 'success' : 'info'}
+                          className="text-[10px] font-bold"
+                        >
+                          {myTeam.status === 'locked' ? 'مكتمل ومقفل' : 'قيد التشكيل'}
+                        </Badge>
+                      </div>
+                      <p className="text-[11px] text-slate-500">
+                        الأعضاء: {myTeam.active_members_count} من {myTeam.team_size_limit} طلاب
+                        {myTeam.leader_id === user?.id ? ' (أنت قائد الفريق)' : ''}
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Users className="w-4 h-4 text-blue-700" />
+                        <span className="text-xs font-bold text-slate-900">
+                          المرحلة 1.0.6: تشكيل فريق العمل
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500">
+                        لم تنضم لفريق بعد. يمكنك إنشاء فريقك والتقدم لقيادته أو قبول دعوات زملائك.
+                      </p>
+                    </div>
+                  )}
+
+                  <Link
+                    to="/team"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-slate-200 hover:border-blue-300 text-blue-800 font-semibold text-xs transition-all shadow-2xs self-start sm:self-auto"
+                  >
+                    <span>{myTeam ? 'إدارة الفريق' : 'بدء تشكيل الفريق'}</span>
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </div>
             ) : myWaitlist ? (
