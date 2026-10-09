@@ -1,0 +1,117 @@
+import { Link } from 'react-router-dom'
+import { useAuth } from '@/hooks/useAuth'
+import { AdminNav } from '@/components/layout/AdminNav'
+import { Building2, FolderTree, CalendarDays, ArrowLeft } from 'lucide-react'
+
+/**
+ * DashboardPage — authenticated dashboard.
+ * If user is admin, shows navigation shortcuts to academic entities.
+ */
+export default function DashboardPage() {
+  const { user } = useAuth()
+  const isAdmin = user?.role?.name === 'admin'
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <AdminNav />
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Welcome Banner */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900">
+                مرحباً بك، {user?.name}
+              </h1>
+              <p className="text-slate-500 text-sm mt-1">
+                منصة إدارة مشاريع التخرج الأكاديمية — {user?.role?.display_name || user?.role?.name}
+              </p>
+            </div>
+
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-700 text-xs font-semibold self-start sm:self-auto">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              الحساب مفعّل ومتصل بنجاح
+            </div>
+          </div>
+        </div>
+
+        {/* Admin Academic Structure Quick Actions */}
+        {isAdmin && (
+          <div>
+            <h2 className="text-lg font-bold text-slate-900 mb-4">
+              إدارة الهيكل الأكاديمي (المرحلة 1.0.3)
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Faculties Card */}
+              <Link
+                to="/admin/faculties"
+                className="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <Building2 className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+                    إدارة الكليات
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    إضافة وتعديل الكليات الجامعية، رموزها الأكاديمية، والتحكم بحالات تفعيلها.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 mt-6 pt-4 border-t border-slate-100">
+                  <span>الانتقال لإدارة الكليات</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </Link>
+
+              {/* Departments Card */}
+              <Link
+                to="/admin/departments"
+                className="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <FolderTree className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+                    إدارة الأقسام
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    إدارة الأقسام التابعة للكليات، الرموز المركبة، وحالات النشاط.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 mt-6 pt-4 border-t border-slate-100">
+                  <span>الانتقال لإدارة الأقسام</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </Link>
+
+              {/* Academic Terms Card */}
+              <Link
+                to="/admin/academic-terms"
+                className="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <CalendarDays className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+                    الفصول الدراسية
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    إدارة فترات الفصول، حجم الفرق المعتمد، ونوافذ التسجيل وتشكيل الفرق.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 mt-6 pt-4 border-t border-slate-100">
+                  <span>الانتقال لإدارة الفصول</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </Link>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}

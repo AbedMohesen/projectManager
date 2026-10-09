@@ -1,13 +1,13 @@
 {
   "app": {
     "name": "Graduation Projects Platform",
-    "tagline": "Automating the Academic Graduation Journey",
+    "tagline": "Organize and automate the academic graduation project journey",
     "university": "Islamic University of Gaza"
   },
   "nav": {
     "dashboard": "Dashboard",
     "supervisors": "Supervisors",
-    "team": "Team",
+    "team": "My Team",
     "stages": "Project Stages",
     "submissions": "Submissions",
     "evaluations": "Evaluations",
@@ -16,7 +16,7 @@
     "settings": "Settings",
     "logout": "Logout",
     "login": "Login",
-    "register": "Register"
+    "register": "Create Account"
   },
   "common": {
     "loading": "Loading...",
@@ -31,15 +31,62 @@
     "filter": "Filter",
     "language": "Language",
     "arabic": "العربية",
-    "english": "English"
+    "english": "English",
+    "required_field": "This field is required",
+    "server_error": "A server error occurred. Please try again later."
   },
   "auth": {
     "university_id": "University ID",
+    "university_id_placeholder": "e.g. 220201001",
     "university_email": "University Email",
+    "university_email_placeholder": "e.g. name@iugaza.edu.ps",
+    "full_name": "Full Name",
+    "full_name_placeholder": "Enter your full name",
+    "faculty": "Faculty",
+    "faculty_placeholder": "Select Faculty",
+    "department": "Department",
+    "department_placeholder": "Select Department (optional)",
     "password": "Password",
+    "password_placeholder": "At least 8 characters",
     "password_confirmation": "Confirm Password",
-    "login_title": "Login to Academic Platform",
+    "password_confirmation_placeholder": "Re-enter your password",
+    "login_title": "Sign in to the Academic Platform",
+    "login_subtitle": "Enter your university account credentials to continue",
     "login_button": "Sign In",
-    "register_title": "Create New University Account"
+    "logging_in": "Signing in...",
+    "register_title": "Create a New University Account",
+    "register_subtitle": "For students enrolled in the graduation project program",
+    "register_button": "Create Account",
+    "registering": "Creating account...",
+    "have_account": "Already have an account?",
+    "no_account": "Don't have an account?",
+    "logout_button": "Sign Out",
+    "forgot_password": "Forgot password?",
+    "invalid_credentials": "Invalid university email or password.",
+    "account_pending": "Your account is under review. Please wait.",
+    "account_suspended": "Your account is suspended. Please contact the administration.",
+    "registration_success": "Account created successfully! Awaiting admin activation.",
+    "university_id_not_approved": "Your university ID is not in the approved list.",
+    "user_status_pending": "Pending",
+    "user_status_active": "Active",
+    "user_status_suspended": "Suspended",
+    "user_status_disabled": "Disabled"
+  },
+  "academic": {
+    "faculties": "Faculties",
+    "departments": "Departments",
+    "terms": "Academic Terms",
+    "add_faculty": "Add Faculty",
+    "add_department": "Add Department",
+    "add_term": "Add Academic Term",
+    "faculty_name": "Faculty Name",
+    "faculty_code": "Faculty Code",
+    "department_name": "Department Name",
+    "department_code": "Department Code",
+    "term_name": "Academic Term Name",
+    "team_size": "Team Size",
+    "active": "Active",
+    "inactive": "Inactive",
+    "current_term": "Active Term"
   }
 }

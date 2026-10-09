@@ -1,0 +1,61 @@
+<?php
+
+use App\Http\Controllers\AcademicTermController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\FacultyController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes — Graduation Projects Platform v1.3
+|--------------------------------------------------------------------------
+|
+| Phase 1.0.2: Authentication endpoints.
+| Phase 1.0.3: Academic Structure (Faculties, Departments, Academic Terms).
+|
+*/
+
+// ─── Public Routes (v1) ───────────────────────────────────────────────────────
+Route::prefix('v1')->group(function () {
+    // Auth
+    Route::prefix('auth')->name('auth.')->group(function () {
+        Route::post('/register', [AuthController::class, 'register'])->name('register');
+        Route::post('/login',    [AuthController::class, 'login'])->name('login');
+    });
+
+    // Academic Structure (Read-only for public/registration)
+    Route::get('/faculties',              [FacultyController::class, 'index'])->name('faculties.index');
+    Route::get('/faculties/{faculty}',    [FacultyController::class, 'show'])->name('faculties.show');
+
+    Route::get('/departments',            [DepartmentController::class, 'index'])->name('departments.index');
+    Route::get('/departments/{department}', [DepartmentController::class, 'show'])->name('departments.show');
+
+    Route::get('/academic-terms',         [AcademicTermController::class, 'index'])->name('academic-terms.index');
+    Route::get('/academic-terms/{academicTerm}', [AcademicTermController::class, 'show'])->name('academic-terms.show');
+});
+
+// ─── Protected Routes (v1, auth:sanctum) ───────────────────────────────────────
+Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
+    // Auth
+    Route::prefix('auth')->name('auth.')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+        Route::get('/me',      [AuthController::class, 'me'])->name('me');
+    });
+
+    // Faculties Management
+    Route::post('/faculties',             [FacultyController::class, 'store'])->name('faculties.store');
+    Route::put('/faculties/{faculty}',    [FacultyController::class, 'update'])->name('faculties.update');
+    Route::delete('/faculties/{faculty}', [FacultyController::class, 'destroy'])->name('faculties.destroy');
+
+    // Departments Management
+    Route::post('/departments',                [DepartmentController::class, 'store'])->name('departments.store');
+    Route::put('/departments/{department}',    [DepartmentController::class, 'update'])->name('departments.update');
+    Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
+
+    // Academic Terms Management
+    Route::post('/academic-terms',                          [AcademicTermController::class, 'store'])->name('academic-terms.store');
+    Route::put('/academic-terms/{academicTerm}',             [AcademicTermController::class, 'update'])->name('academic-terms.update');
+    Route::delete('/academic-terms/{academicTerm}',          [AcademicTermController::class, 'destroy'])->name('academic-terms.destroy');
+    Route::post('/academic-terms/{academicTerm}/activate',   [AcademicTermController::class, 'activate'])->name('academic-terms.activate');
+});

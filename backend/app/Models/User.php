@@ -2,46 +2,129 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRoleScope;
+use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * User model — the central identity entity of the platform.
+ * Source: Database Schema §12.
+ *
+ * @property int             $id
+ * @property int             $role_id
+ * @property int             $faculty_id
+ * @property int|null        $department_id       NULL for admin/coordinator
+ * @property string|null     $university_id        Partial UNIQUE (active, non-null)
+ * @property string          $university_email
+ * @property string          $name
+ * @property string          $password
+ * @property UserStatus      $status              Backed ENUM cast
+ * @property \Carbon\Carbon|null $email_verified_at
+ * @property \Carbon\Carbon|null $last_login_at
+ * @property \Carbon\Carbon|null $last_activity_at
+ * @property string|null     $remember_token
+ * @property \Carbon\Carbon  $created_at
+ * @property \Carbon\Carbon  $updated_at
+ * @property \Carbon\Carbon|null $deleted_at
+ */
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
+     * Mass-assignable attributes.
+     * Note: password is NOT in fillable — always set via bcrypt/argon2 explicitly.
      */
     protected $fillable = [
+        'role_id',
+        'faculty_id',
+        'department_id',
+        'university_id',
+        'university_email',
         'name',
-        'email',
         'password',
+        'status',
+        'email_verified_at',
+        'last_login_at',
+        'last_activity_at',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
+    /** @var list<string> Hidden from JSON serialization */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
+            'status'            => UserStatus::class,
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'last_login_at'     => 'datetime',
+            'last_activity_at'  => 'datetime',
+            'password'          => 'hashed',
         ];
+    }
+
+    // ─── Relationships ────────────────────────────────────────────────────────
+
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function faculty(): BelongsTo
+    {
+        return $this->belongsTo(Faculty::class);
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    // ─── Helper Methods ───────────────────────────────────────────────────────
+
+    /**
+     * Check if the user has the given role scope.
+     */
+    public function hasRole(UserRoleScope $scope): bool
+    {
+        return $this->role->name === $scope->value;
+    }
+
+    /**
+     * Check if the user's account is active and allowed to proceed.
+     */
+    public function isActive(): bool
+    {
+        return $this->status === UserStatus::Active;
+    }
+
+    /**
+     * Check if the user's email has been verified.
+     */
+    public function isEmailVerified(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
+
+    /**
+     * The email attribute used by Sanctum / Laravel Auth.
+     * The platform uses university_email as the primary login identifier.
+     */
+    public function getEmailForPasswordReset(): string
+    {
+        return $this->university_email;
+    }
+
+    public function getEmailAttribute(): string
+    {
+        return $this->university_email;
     }
 }
