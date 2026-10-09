@@ -78,7 +78,7 @@ class SupervisorSeeder extends Seeder
         $supervisor2 = User::updateOrCreate(
             ['university_email' => 'supervisor2@iugaza.edu.ps'],
             [
-                'name'              => 'د. رامي النجار (أستاذ الذكاء الاصطناعي)',
+                'name'              => 'د. رامي النجار',
                 'password'          => Hash::make('password123'),
                 'role_id'           => $supervisorRole->id,
                 'faculty_id'        => $faculty?->id ?? 1,
@@ -119,7 +119,7 @@ class SupervisorSeeder extends Seeder
         $supervisor3 = User::updateOrCreate(
             ['university_email' => 'supervisor3@iugaza.edu.ps'],
             [
-                'name'              => 'د. سارة خضير (أمن الأنظمة والشبكات)',
+                'name'              => 'د. سارة خضير',
                 'password'          => Hash::make('password123'),
                 'role_id'           => $supervisorRole->id,
                 'faculty_id'        => $faculty?->id ?? 1,

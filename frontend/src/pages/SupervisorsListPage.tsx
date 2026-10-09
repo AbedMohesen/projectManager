@@ -17,27 +17,52 @@ import { academicService } from '@/services/academicService'
 export default function SupervisorsListPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedTagId, setSelectedTagId] = useState<number | undefined>(undefined)
+  const [facultyId, setFacultyId] = useState<number | undefined>(undefined)
   const [departmentId, setDepartmentId] = useState<number | undefined>(undefined)
   const [onlyAccepting, setOnlyAccepting] = useState<boolean>(false)
 
   // Fetch all tags for the filter bar
   const { data: tags = [] } = useAllTags()
 
-  // Fetch departments for department filter
-  const { data: departments = [] } = useQuery({
-    queryKey: ['departments'],
-    queryFn: () => academicService.getDepartments(),
+  // Fetch faculties
+  const { data: faculties = [] } = useQuery({
+    queryKey: ['faculties'],
+    queryFn: () => academicService.getFaculties(true),
   })
+
+  // Fetch all departments
+  const { data: allDepartments = [] } = useQuery({
+    queryKey: ['departments'],
+    queryFn: () => academicService.getDepartments(undefined, true),
+  })
+
+  // Filter available departments based on selected faculty
+  const availableDepartments = useMemo(() => {
+    if (!facultyId) return allDepartments
+    return allDepartments.filter((d) => d.faculty_id === facultyId)
+  }, [allDepartments, facultyId])
+
+  // Handle faculty change with cascading department reset
+  const handleFacultyChange = (newFacultyId?: number) => {
+    setFacultyId(newFacultyId)
+    if (newFacultyId && departmentId) {
+      const match = allDepartments.find((d) => d.id === departmentId && d.faculty_id === newFacultyId)
+      if (!match) {
+        setDepartmentId(undefined)
+      }
+    }
+  }
 
   // Build filter params for API
   const filterParams = useMemo(() => {
     return {
       search: searchTerm.trim() || undefined,
-      tag_id: selectedTagId,
+      faculty_id: facultyId,
       department_id: departmentId,
+      tag_id: selectedTagId,
       is_accepting_registrations: onlyAccepting ? true : undefined,
     }
-  }, [searchTerm, selectedTagId, departmentId, onlyAccepting])
+  }, [searchTerm, facultyId, departmentId, selectedTagId, onlyAccepting])
 
   // Fetch supervisor profiles
   const { data: supervisorsData, isLoading } = useSupervisors(filterParams)
@@ -45,12 +70,15 @@ export default function SupervisorsListPage() {
 
   const handleResetFilters = () => {
     setSearchTerm('')
-    setSelectedTagId(undefined)
+    setFacultyId(undefined)
     setDepartmentId(undefined)
+    setSelectedTagId(undefined)
     setOnlyAccepting(false)
   }
 
-  const hasActiveFilters = Boolean(searchTerm || selectedTagId || departmentId || onlyAccepting)
+  const hasActiveFilters = Boolean(
+    searchTerm || facultyId || departmentId || selectedTagId || onlyAccepting
+  )
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-16">
@@ -88,11 +116,11 @@ export default function SupervisorsListPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
-        {/* ─── Filter & Search Box ─────────────────────────────────────────────── */}
+        {/* ─── Filter & Search Box (Faculty then Department) ──────────────────── */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-            {/* Search Input */}
-            <div className="md:col-span-6 relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center">
+            {/* Search Input (4 cols) */}
+            <div className="lg:col-span-4 relative">
               <div className="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-slate-400">
                 <Search className="w-5 h-5" />
               </div>
@@ -100,20 +128,42 @@ export default function SupervisorsListPage() {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="ابحث بالاسم، الكلمات المفتاحية، أو الاهتمامات البحثية..."
+                placeholder="ابحث بالاسم، الكلمات المفتاحية، أو الوسوم..."
                 className="ps-10 h-11 bg-slate-50/50 border-slate-200 focus:bg-white"
               />
             </div>
 
-            {/* Department Dropdown */}
-            <div className="md:col-span-3">
+            {/* 1. Faculty Dropdown (3 cols) */}
+            <div className="lg:col-span-3">
+              <select
+                value={facultyId || ''}
+                onChange={(e) =>
+                  handleFacultyChange(e.target.value ? Number(e.target.value) : undefined)
+                }
+                className="w-full h-11 px-3.5 bg-slate-50/50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-800 focus:bg-white"
+              >
+                <option value="">جميع الكليات الجامعية</option>
+                {faculties.map((fac) => (
+                  <option key={fac.id} value={fac.id}>
+                    {fac.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* 2. Department Dropdown — Cascaded from Faculty (3 cols) */}
+            <div className="lg:col-span-3">
               <select
                 value={departmentId || ''}
-                onChange={(e) => setDepartmentId(e.target.value ? Number(e.target.value) : undefined)}
-                className="w-full h-11 px-3.5 bg-slate-50/50 border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-800 focus:bg-white"
+                onChange={(e) =>
+                  setDepartmentId(e.target.value ? Number(e.target.value) : undefined)
+                }
+                className="w-full h-11 px-3.5 bg-slate-50/50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-800 focus:bg-white"
               >
-                <option value="">جميع الأقسام الأكاديمية</option>
-                {departments.map((dept) => (
+                <option value="">
+                  {facultyId ? 'جميع أقسام الكلية المختارة' : 'جميع الأقسام الأكاديمية'}
+                </option>
+                {availableDepartments.map((dept) => (
                   <option key={dept.id} value={dept.id}>
                     {dept.name}
                   </option>
@@ -121,16 +171,16 @@ export default function SupervisorsListPage() {
               </select>
             </div>
 
-            {/* Registration Acceptance Filter */}
-            <div className="md:col-span-3 flex items-center justify-between gap-3">
-              <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer select-none">
+            {/* Registration Acceptance Filter + Reset (2 cols) */}
+            <div className="lg:col-span-2 flex items-center justify-between gap-2">
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={onlyAccepting}
                   onChange={(e) => setOnlyAccepting(e.target.checked)}
                   className="w-4 h-4 text-blue-800 rounded border-slate-300 focus:ring-blue-700"
                 />
-                <span>المتاحون للتسجيل فقط</span>
+                <span>متاح فقط</span>
               </label>
 
               {hasActiveFilters && (
@@ -138,7 +188,7 @@ export default function SupervisorsListPage() {
                   variant="ghost"
                   size="sm"
                   onClick={handleResetFilters}
-                  className="text-slate-500 hover:text-slate-800 text-xs"
+                  className="text-slate-500 hover:text-slate-800 text-xs px-2"
                 >
                   <RotateCcw className="w-3.5 h-3.5 me-1" />
                   إعادة ضبط

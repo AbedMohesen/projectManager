@@ -184,13 +184,16 @@ export default function SupervisorProfilePage() {
   }
 
   const user = profile.user
-  const initials = user?.name
-    ? user.name
-        .split(' ')
-        .slice(0, 2)
-        .map((n) => n[0])
-        .join('')
-    : 'مش'
+
+  const displayName = user?.name
+    ? user.name.replace(/\s*\([^)]*\)/g, '').trim()
+    : 'مشرف أكاديمي'
+
+  const initials = displayName
+    .split(' ')
+    .slice(0, 2)
+    .map((n: string) => n[0])
+    .join('') || 'مش'
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">
@@ -258,7 +261,7 @@ export default function SupervisorProfilePage() {
 
                 <div className="space-y-1.5 flex-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="text-2xl font-black text-slate-900">{user?.name}</h1>
+                    <h1 className="text-2xl font-black text-slate-900">{displayName}</h1>
                     <Badge
                       variant={profile.is_accepting_registrations ? 'success' : 'danger'}
                       dot

@@ -16,14 +16,17 @@ export function SupervisorCard({ profile, onTagClick, selectedTagId }: Superviso
   const navigate = useNavigate()
   const user = profile.user
 
+  // Clean display name by stripping parenthetical notes e.g. "(أستاذ الذكاء الاصطناعي)"
+  const displayName = user?.name
+    ? user.name.replace(/\s*\([^)]*\)/g, '').trim()
+    : 'مشرف أكاديمي'
+
   // Get initial letters for avatar
-  const initials = user?.name
-    ? user.name
-        .split(' ')
-        .slice(0, 2)
-        .map((n) => n[0])
-        .join('')
-    : 'مش'
+  const initials = displayName
+    .split(' ')
+    .slice(0, 2)
+    .map((n) => n[0])
+    .join('') || 'مش'
 
   return (
     <Card
@@ -39,7 +42,7 @@ export function SupervisorCard({ profile, onTagClick, selectedTagId }: Superviso
             </div>
             <div>
               <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-800 transition-colors">
-                {user?.name || 'مشرف أكاديمي'}
+                {displayName}
               </h3>
               <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5 mt-0.5">
                 <BookOpen className="w-3.5 h-3.5 text-blue-600" />

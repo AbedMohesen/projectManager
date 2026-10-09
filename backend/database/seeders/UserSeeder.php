@@ -52,7 +52,7 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['university_email' => 'supervisor@iugaza.edu.ps'],
             [
-                'name' => 'د. أحمد خليل (مشرف أكاديمي)',
+                'name' => 'د. أحمد خليل',
                 'password' => Hash::make('password123'),
                 'role_id' => $supervisorRole->id,
                 'faculty_id' => 1,
