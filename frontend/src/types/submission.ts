@@ -56,6 +56,32 @@ export interface Submission {
     id: number
     name: string
     leader_id?: number
+    supervisor_id?: number
+    supervisor?: {
+      id: number
+      user_id: number
+    }
+  }
+  revisionRequests?: SubmissionRevisionRequest[]
+  latestRevisionRequest?: SubmissionRevisionRequest
+  openRevisionRequest?: SubmissionRevisionRequest
+}
+
+export type RevisionRequestStatus = 'open' | 'resolved' | 'cancelled'
+
+export interface SubmissionRevisionRequest {
+  id: number
+  submission_id: number
+  requested_by: number
+  notes: string
+  status: RevisionRequestStatus
+  resolved_at?: string | null
+  created_at: string
+  updated_at: string
+  requestedBy?: {
+    id: number
+    name: string
+    university_email: string
   }
 }
 
@@ -64,3 +90,8 @@ export interface SubmitPayload {
   text_content?: string
   external_url?: string
 }
+
+export interface RequestRevisionPayload {
+  notes: string
+}
+

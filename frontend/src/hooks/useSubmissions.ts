@@ -30,7 +30,43 @@ export function useSubmitDeliverableMutation(stageId: number) {
       queryClient.invalidateQueries({ queryKey: [SUBMISSION_QUERY_KEY, stageId] })
       if (data?.id) {
         queryClient.invalidateQueries({ queryKey: [SUBMISSION_VERSIONS_QUERY_KEY, data.id] })
+        queryClient.invalidateQueries({ queryKey: [REVISION_REQUESTS_QUERY_KEY, data.id] })
       }
+    },
+  })
+}
+
+export const REVISION_REQUESTS_QUERY_KEY = 'submission-revision-requests'
+
+export function useRevisionRequests(submissionId?: number) {
+  return useQuery({
+    queryKey: [REVISION_REQUESTS_QUERY_KEY, submissionId],
+    queryFn: () => (submissionId ? submissionService.getRevisionRequests(submissionId) : []),
+    enabled: Boolean(submissionId),
+  })
+}
+
+export function useRequestRevisionMutation(stageId: number, submissionId: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (payload: { notes: string }) => submissionService.requestRevision(submissionId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [SUBMISSION_QUERY_KEY, stageId] })
+      queryClient.invalidateQueries({ queryKey: [REVISION_REQUESTS_QUERY_KEY, submissionId] })
+    },
+  })
+}
+
+export function useCancelRevisionMutation(stageId: number, submissionId: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ requestId, reason }: { requestId: number; reason?: string }) =>
+      submissionService.cancelRevisionRequest(requestId, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [SUBMISSION_QUERY_KEY, stageId] })
+      queryClient.invalidateQueries({ queryKey: [REVISION_REQUESTS_QUERY_KEY, submissionId] })
     },
   })
 }

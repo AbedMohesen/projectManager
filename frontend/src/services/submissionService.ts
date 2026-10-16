@@ -68,4 +68,36 @@ export const submissionService = {
     }>(`/v1/submission-versions/${versionId}/download?json=1`)
     return response.data.data
   },
+
+  /**
+   * Supervisor requests revision with mandatory notes (FR-23, US-024).
+   */
+  async requestRevision(submissionId: number, payload: { notes: string }) {
+    const response = await apiClient.post<{ message: string; data: any }>(
+      `/v1/submissions/${submissionId}/revisions`,
+      payload
+    )
+    return response.data.data
+  },
+
+  /**
+   * Get all revision requests for a submission (FR-23أ).
+   */
+  async getRevisionRequests(submissionId: number) {
+    const response = await apiClient.get<{ data: any[] }>(
+      `/v1/submissions/${submissionId}/revisions`
+    )
+    return response.data.data
+  },
+
+  /**
+   * Cancel an open revision request.
+   */
+  async cancelRevisionRequest(requestId: number, reason?: string) {
+    const response = await apiClient.post<{ message: string; data: any }>(
+      `/v1/submission-revisions/${requestId}/cancel`,
+      { reason }
+    )
+    return response.data.data
+  },
 }

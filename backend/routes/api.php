@@ -10,6 +10,7 @@ use App\Http\Controllers\StageController;
 use App\Http\Controllers\StageDeadlineExtensionController;
 use App\Http\Controllers\StageTemplateController;
 use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\SubmissionRevisionRequestController;
 use App\Http\Controllers\SubmissionVersionController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\TagController;
@@ -165,5 +166,10 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // Phase 1.1.2: Submission Versions & Downloads (FR-21ب, FR-23أ)
     Route::get('/submissions/{id}/versions',              [SubmissionVersionController::class, 'index'])->name('submissions.versions.index');
     Route::get('/submission-versions/{id}/download',      [SubmissionController::class, 'download'])->name('submissionVersions.download');
+
+    // Phase 1.1.3: Submission Revision Requests (FR-23, FR-23أ, US-024)
+    Route::post('/submissions/{id}/revisions',            [SubmissionRevisionRequestController::class, 'store'])->name('submissions.revisions.store');
+    Route::get('/submissions/{id}/revisions',             [SubmissionRevisionRequestController::class, 'index'])->name('submissions.revisions.index');
+    Route::post('/submission-revisions/{id}/cancel',      [SubmissionRevisionRequestController::class, 'cancel'])->name('submissions.revisions.cancel');
 });
 

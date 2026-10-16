@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\RevisionRequestStatus;
 use App\Enums\SubmissionStatus;
 use App\Enums\SubmissionVersionKind;
 use App\Enums\UserRoleScope;
@@ -9,9 +10,11 @@ use App\Jobs\DeleteOldSubmissionVersionJob;
 use App\Models\AuditLog;
 use App\Models\Stage;
 use App\Models\Submission;
+use App\Models\SubmissionRevisionRequest;
 use App\Models\SubmissionVersion;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -268,7 +271,39 @@ class SubmissionService
                 $this->processUploadedFileVersion($submission, $user, $file);
             }
 
-            return $submission->fresh(['stage', 'team', 'versions.createdBy', 'submittedBy']);
+            // 8. Automatically resolve any open revision requests (FR-23)
+            $openRequests = SubmissionRevisionRequest::where('submission_id', $submission->id)
+                ->where('status', RevisionRequestStatus::Open)
+                ->get();
+
+            foreach ($openRequests as $req) {
+                $req->update([
+                    'status'      => RevisionRequestStatus::Resolved,
+                    'resolved_at' => now(),
+                ]);
+
+                AuditLog::create([
+                    'actor_id'    => $user->id,
+                    'action'      => 'revision_request_resolved',
+                    'entity_type' => 'SubmissionRevisionRequest',
+                    'entity_id'   => (string) $req->id,
+                    'old_value'   => ['status' => 'open'],
+                    'new_value'   => [
+                        'status'      => 'resolved',
+                        'resolved_at' => now()->toIso8601String(),
+                    ],
+                ]);
+            }
+
+            return $submission->fresh([
+                'stage',
+                'team',
+                'versions.createdBy',
+                'submittedBy',
+                'revisionRequests.requestedBy',
+                'latestRevisionRequest.requestedBy',
+                'openRevisionRequest.requestedBy',
+            ]);
         });
     }
 
@@ -516,9 +551,155 @@ class SubmissionService
             'team',
             'submittedBy',
             'versions.createdBy',
+            'revisionRequests.requestedBy',
+            'latestRevisionRequest.requestedBy',
+            'openRevisionRequest.requestedBy',
         ])
             ->where('stage_id', $stageId)
             ->where('team_id', $team->id)
             ->first();
+    }
+
+    /**
+     * Supervisor requests a revision on a deliverable with mandatory notes (FR-23, US-024).
+     */
+    public function requestRevision(User $supervisor, int $submissionId, string $notes): SubmissionRevisionRequest
+    {
+        $notes = trim($notes);
+        if (empty($notes)) {
+            throw ValidationException::withMessages([
+                'notes' => ['ملاحظات طلب التعديل إلزامية ولا يمكن أن تكون فارغة (FR-23).'],
+            ]);
+        }
+
+        return DB::transaction(function () use ($supervisor, $submissionId, $notes) {
+            $submission = Submission::with('stage.team.supervisor')->findOrFail($submissionId);
+            $team = $submission->stage->team;
+
+            $isSupervisor = $team->supervisor && $team->supervisor->user_id === $supervisor->id;
+            $isCoordOrAdmin = $supervisor->hasRole(UserRoleScope::Coordinator) || $supervisor->hasRole(UserRoleScope::Admin);
+
+            if (! $isSupervisor && ! $isCoordOrAdmin) {
+                throw ValidationException::withMessages([
+                    'authorization' => ['يحق فقط لمشرف الفريق الأكاديمي أو المنسق طلب تعديل على التسليم (FR-23).'],
+                ]);
+            }
+
+            if ($submission->status === SubmissionStatus::Locked) {
+                throw ValidationException::withMessages([
+                    'submission' => ['لا يمكن طلب تعديل على تسليم مقفل نهائياً (FR-23ب).'],
+                ]);
+            }
+
+            // Create revision request record
+            $revisionRequest = SubmissionRevisionRequest::create([
+                'submission_id' => $submission->id,
+                'requested_by'  => $supervisor->id,
+                'notes'         => $notes,
+                'status'        => RevisionRequestStatus::Open,
+            ]);
+
+            // Update submission status to revision_requested
+            $oldStatus = $submission->status->value;
+            $submission->update([
+                'status' => SubmissionStatus::RevisionRequested,
+            ]);
+
+            AuditLog::create([
+                'actor_id'    => $supervisor->id,
+                'action'      => 'revision_requested',
+                'entity_type' => 'SubmissionRevisionRequest',
+                'entity_id'   => (string) $revisionRequest->id,
+                'old_value'   => ['submission_status' => $oldStatus],
+                'new_value'   => [
+                    'submission_id'     => $submission->id,
+                    'notes'             => $notes,
+                    'submission_status' => SubmissionStatus::RevisionRequested->value,
+                ],
+            ]);
+
+            return $revisionRequest->fresh(['submission', 'requestedBy']);
+        });
+    }
+
+    /**
+     * Cancel an open revision request.
+     */
+    public function cancelRevisionRequest(User $user, int $revisionRequestId, ?string $reason = null): SubmissionRevisionRequest
+    {
+        return DB::transaction(function () use ($user, $revisionRequestId, $reason) {
+            $revisionRequest = SubmissionRevisionRequest::with('submission.stage.team.supervisor')->findOrFail($revisionRequestId);
+            $submission = $revisionRequest->submission;
+            $team = $submission->stage->team;
+
+            $isSupervisor = $team->supervisor && $team->supervisor->user_id === $user->id;
+            $isCoordOrAdmin = $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+
+            if (! $isSupervisor && ! $isCoordOrAdmin) {
+                throw ValidationException::withMessages([
+                    'authorization' => ['غير مصرح لك بإلغاء هذا الطلب.'],
+                ]);
+            }
+
+            if ($revisionRequest->status !== RevisionRequestStatus::Open) {
+                throw ValidationException::withMessages([
+                    'status' => ['لا يمكن إلغاء طلب ليس في حالة مفتوح.'],
+                ]);
+            }
+
+            $revisionRequest->update([
+                'status' => RevisionRequestStatus::Cancelled,
+            ]);
+
+            // If no other open requests exist, return submission status to submitted
+            $otherOpen = SubmissionRevisionRequest::where('submission_id', $submission->id)
+                ->where('status', RevisionRequestStatus::Open)
+                ->where('id', '!=', $revisionRequest->id)
+                ->exists();
+
+            if (! $otherOpen && $submission->status === SubmissionStatus::RevisionRequested) {
+                $submission->update([
+                    'status' => SubmissionStatus::Submitted,
+                ]);
+            }
+
+            AuditLog::create([
+                'actor_id'    => $user->id,
+                'action'      => 'revision_request_cancelled',
+                'entity_type' => 'SubmissionRevisionRequest',
+                'entity_id'   => (string) $revisionRequest->id,
+                'old_value'   => ['status' => 'open'],
+                'new_value'   => [
+                    'status' => 'cancelled',
+                    'reason' => $reason,
+                ],
+            ]);
+
+            return $revisionRequest->fresh(['submission', 'requestedBy']);
+        });
+    }
+
+    /**
+     * Get all revision requests for a submission (FR-23, FR-23أ).
+     */
+    public function getRevisionRequests(User $user, int $submissionId): Collection
+    {
+        $submission = Submission::with('stage.team.supervisor')->findOrFail($submissionId);
+        $team = $submission->stage->team;
+
+        $isMember = $team->members()->where('student_id', $user->id)->exists() || $team->leader_id === $user->id;
+        $isSupervisor = $team->supervisor && $team->supervisor->user_id === $user->id;
+        $isCoordOrAdmin = $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+
+        if (! $isMember && ! $isSupervisor && ! $isCoordOrAdmin) {
+            throw ValidationException::withMessages([
+                'authorization' => ['غير مصرح لك باستعراض طلبات التعديل لهذا الفريق.'],
+            ]);
+        }
+
+        return SubmissionRevisionRequest::with('requestedBy')
+            ->where('submission_id', $submissionId)
+            ->orderByDesc('created_at')
+            ->get();
     }
 }

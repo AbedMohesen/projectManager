@@ -59,4 +59,19 @@ class Submission extends Model
     {
         return $this->hasOne(SubmissionVersion::class)->where('kind', 'latest');
     }
+
+    public function revisionRequests(): HasMany
+    {
+        return $this->hasMany(SubmissionRevisionRequest::class)->orderByDesc('created_at');
+    }
+
+    public function latestRevisionRequest(): HasOne
+    {
+        return $this->hasOne(SubmissionRevisionRequest::class)->latestOfMany();
+    }
+
+    public function openRevisionRequest(): HasOne
+    {
+        return $this->hasOne(SubmissionRevisionRequest::class)->where('status', 'open')->latestOfMany();
+    }
 }
