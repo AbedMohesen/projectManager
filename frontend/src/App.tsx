@@ -14,6 +14,9 @@ const SupervisorsListPage   = lazy(() => import('@/pages/SupervisorsListPage'))
 const SupervisorProfilePage = lazy(() => import('@/pages/SupervisorProfilePage'))
 const MyTeamPage            = lazy(() => import('@/pages/MyTeamPage'))
 const InvitationsPage       = lazy(() => import('@/pages/InvitationsPage'))
+const CoordinatorTeamsPage       = lazy(() => import('@/pages/coordinator/CoordinatorTeamsPage'))
+const IncompleteLockRequestsPage = lazy(() => import('@/pages/coordinator/IncompleteLockRequestsPage'))
+const UnassignedStudentsPage     = lazy(() => import('@/pages/coordinator/UnassignedStudentsPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -171,6 +174,32 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['student']}>
                   <InvitationsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Coordinator Team Management & Locking (Phase 1.0.7) */}
+            <Route
+              path="/coordinator/teams"
+              element={
+                <ProtectedRoute allowedRoles={['coordinator', 'admin', 'supervisor']}>
+                  <CoordinatorTeamsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/coordinator/incomplete-locks"
+              element={
+                <ProtectedRoute allowedRoles={['coordinator', 'admin']}>
+                  <IncompleteLockRequestsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/coordinator/unassigned"
+              element={
+                <ProtectedRoute allowedRoles={['coordinator', 'admin']}>
+                  <UnassignedStudentsPage />
                 </ProtectedRoute>
               }
             />

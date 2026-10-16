@@ -129,4 +129,31 @@ class TeamController extends Controller
             return response()->json(['message' => $e->getMessage()], 422);
         }
     }
+
+    /**
+     * Supervisor requests incomplete lock for a team (FR-16أ, US-012).
+     */
+    public function requestIncompleteLock(Request $request, int $id): JsonResponse
+    {
+        \Illuminate\Support\Facades\Gate::authorize('requestIncompleteLock');
+
+        $validated = $request->validate([
+            'reason' => 'nullable|string|max:500',
+        ]);
+
+        try {
+            $lockRequest = $this->teamService->requestIncompleteLock(
+                $request->user(),
+                $id,
+                $validated['reason'] ?? null
+            );
+
+            return response()->json([
+                'message' => 'تم إرسال طلب قفل الفريق الناقص بنجاح للمنسق للمراجعة.',
+                'data'    => $lockRequest,
+            ]);
+        } catch (TeamLockedException|InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+    }
 }

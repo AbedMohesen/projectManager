@@ -1,7 +1,20 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { AdminNav } from '@/components/layout/AdminNav'
-import { Building2, FolderTree, CalendarDays, ArrowLeft, Users, Award, CheckCircle, Clock, BookOpen, ShieldCheck } from 'lucide-react'
+import {
+  Building2,
+  FolderTree,
+  CalendarDays,
+  ArrowLeft,
+  Users,
+  Award,
+  CheckCircle,
+  Clock,
+  BookOpen,
+  ShieldCheck,
+  UserX,
+  FileText,
+} from 'lucide-react'
 import { useMyRegistration, useMyWaitlist } from '@/hooks/useRegistration'
 import { useMyTeam } from '@/hooks/useTeam'
 import { Badge } from '@/components/ui/Badge'
@@ -128,13 +141,19 @@ export default function DashboardPage() {
                   ) : (
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <Users className="w-4 h-4 text-blue-700" />
+                        <Users className="w-4 h-4 text-amber-600" />
                         <span className="text-xs font-bold text-slate-900">
-                          المرحلة 1.0.6: تشكيل فريق العمل
+                          حالة الفريق:
                         </span>
+                        <Badge
+                          variant="warning"
+                          className="text-[10px] font-bold bg-amber-100 text-amber-900 border-amber-300"
+                        >
+                          معلّق — بلا فريق (BR-11)
+                        </Badge>
                       </div>
-                      <p className="text-[11px] text-slate-500">
-                        لم تنضم لفريق بعد. يمكنك إنشاء فريقك والتقدم لقيادته أو قبول دعوات زملائك.
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                        لم تنضم لفريق بعد. وفق اللائحة الأكاديمية (BR-11)، لن يتم توزيعك آلياً؛ سارع بإنشاء فريقك أو قبول دعوات زملائك لدى المشرف لتجنب البقاء معلّقاً.
                       </p>
                     </div>
                   )}
@@ -262,6 +281,90 @@ export default function DashboardPage() {
                 <ArrowLeft className="w-4 h-4 text-teal-700" />
               </Link>
             )}
+          </div>
+        )}
+
+        {/* Phase 1.0.7: Coordinator Team Management & Locking Quick Actions */}
+        {(isAdmin || roleName === 'coordinator') && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  إدارة وقفل فرق المشاريع (المرحلة 1.0.7)
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  إجراءات المنسق الأكاديمي: فك القفل الاستثنائي، البت في طلبات الفرق الناقصة، والتسكين اليدوي للطلبة المعلقين.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Coordinator Teams Card */}
+              <Link
+                to="/coordinator/teams"
+                className="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <Users className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+                    إدارة وتسكين الفرق
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    استعراض جميع الفرق وحالاتها، فك القفل الاستثنائي مع التسجيل الرقابي (Audit Log)، ونقل الفرق لمشرفين بدلاء.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 mt-6 pt-4 border-t border-slate-100">
+                  <span>الانتقال لإدارة الفرق</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </Link>
+
+              {/* Incomplete Lock Requests Card */}
+              <Link
+                to="/coordinator/incomplete-locks"
+                className="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-4 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                    <FileText className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-amber-700 transition-colors">
+                    طلبات قفل الفرق الناقصة
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    مراجعة طلبات المشرفين لقفل الفرق غير المكتملة (FR-16أ، US-013)، والاعتماد أو الرفض المسبب وفق BR-11.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-700 mt-6 pt-4 border-t border-slate-100">
+                  <span>مراجعة الطلبات</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </Link>
+
+              {/* Unassigned Students Card (BR-11) */}
+              <Link
+                to="/coordinator/unassigned"
+                className="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center mb-4 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                    <UserX className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-rose-700 transition-colors">
+                    الطلبة المعلقين (بلا فريق)
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    إدارة قائمة الطلبة غير المنضمين لفرق (BR-11)، مع إمكانية التسكين اليدوي المباشر في الفرق قيد التشكيل.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 mt-6 pt-4 border-t border-slate-100">
+                  <span>التسكين اليدوي للطلبة</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </Link>
+            </div>
           </div>
         )}
 

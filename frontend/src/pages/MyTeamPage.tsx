@@ -10,6 +10,7 @@ import {
   ArrowRight,
   PlusCircle,
   AlertTriangle,
+  AlertCircle,
 } from 'lucide-react'
 import { AdminNav } from '@/components/layout/AdminNav'
 import { Card } from '@/components/ui/Card'
@@ -207,6 +208,24 @@ export default function MyTeamPage() {
                   <h1 className="text-2xl sm:text-3xl font-black">تشكيل فريق مشروع التخرج</h1>
                   <p className="text-sm text-blue-100/90 leading-relaxed max-w-2xl">
                     يمكنك الآن المبادرة بإنشاء فريقك الخاص لتكون قائداً له (FR-11)، أو قبول إحدى الدعوات الموجهة إليك من زملائك لدى نفس المشرف.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* BR-11 Notice for Unassigned Student */}
+            <div className="bg-amber-50/90 border border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-amber-950">الحالة الأكاديمية:</span>
+                    <Badge variant="warning" className="text-[10px] font-bold bg-amber-200/80 text-amber-900 border-amber-300">
+                      معلّق — بلا فريق (BR-11)
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-amber-800 leading-relaxed">
+                    وفق لائحة مشاريع التخرج الأكاديمية (قاعدة <strong>BR-11</strong>): لا يتم تطبيق أي توزيع آلي للطلبة عند انتهاء مهلة التشكيل، ويبقى الطالب غير المُنضم لفريق في حالة «معلّق — بلا فريق» بانتظار التسكين اليدوي من منسق القسم.
                   </p>
                 </div>
               </div>

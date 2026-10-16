@@ -50,6 +50,8 @@ export interface Team {
   academic_term?: AcademicTerm
   members?: TeamMember[]
   pending_invitations?: TeamInvitation[]
+  latest_incomplete_lock_request?: { id: number; status: string; reason?: string | null } | null
+  latestIncompleteLockRequest?: { id: number; status: string; reason?: string | null } | null
 }
 
 export interface CreateTeamPayload {

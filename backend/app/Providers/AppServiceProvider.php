@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\UserRoleScope;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -16,9 +19,32 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Bootstrap any application services.
+     * Registers Gates for complex multi-entity operations (Roles & Permissions §2.5).
      */
     public function boot(): void
     {
-        //
+        Gate::define('approveTeamLock', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
+
+        Gate::define('unlockTeam', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
+
+        Gate::define('bulkLockSupervisorTeams', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
+
+        Gate::define('transferTeam', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
+
+        Gate::define('manualAssignStudent', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
+
+        Gate::define('requestIncompleteLock', function (User $user) {
+            return $user->hasRole(UserRoleScope::Supervisor) || $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
     }
 }

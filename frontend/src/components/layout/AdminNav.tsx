@@ -10,6 +10,8 @@ import {
   Award,
   LogOut,
   Mail,
+  FileText,
+  UserX,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useAuth } from '@/hooks/useAuth'
@@ -39,18 +41,27 @@ export function AdminNav() {
           { name: 'الدعوات', path: '/invitations', icon: Mail },
         ]
       : []),
-    // المشرف يصل مباشرة إلى ملفه الأكاديمي:
+    // المشرف يصل مباشرة إلى ملفه الأكاديمي وفرق مشاريعه:
     ...(isSupervisor && user?.supervisor_profile_id
-      ? [{ name: 'ملفي الأكاديمي', path: `/supervisors/${user.supervisor_profile_id}`, icon: Award }]
+      ? [
+          { name: 'ملفي الأكاديمي', path: `/supervisors/${user.supervisor_profile_id}`, icon: Award },
+          { name: 'فرق المشاريع', path: '/coordinator/teams', icon: Users },
+        ]
       : []),
     ...(isAdmin
       ? [
+          { name: 'إدارة الفرق', path: '/coordinator/teams', icon: Users },
+          { name: 'طلبات القفل الناقص', path: '/coordinator/incomplete-locks', icon: FileText },
+          { name: 'الطلاب المعلقون (BR-11)', path: '/coordinator/unassigned', icon: UserX },
           { name: t('academic.faculties', 'الكليات'), path: '/admin/faculties', icon: Building2 },
           { name: t('academic.departments', 'الأقسام'), path: '/admin/departments', icon: FolderTree },
           { name: t('academic.terms', 'الفصول الدراسية'), path: '/admin/academic-terms', icon: CalendarDays },
         ]
       : isCoordinator
       ? [
+          { name: 'إدارة الفرق', path: '/coordinator/teams', icon: Users },
+          { name: 'طلبات القفل الناقص', path: '/coordinator/incomplete-locks', icon: FileText },
+          { name: 'الطلاب المعلقون (BR-11)', path: '/coordinator/unassigned', icon: UserX },
           { name: t('academic.terms', 'الفصول الدراسية'), path: '/admin/academic-terms', icon: CalendarDays },
         ]
       : []),

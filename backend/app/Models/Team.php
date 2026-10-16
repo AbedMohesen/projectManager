@@ -110,6 +110,19 @@ class Team extends Model
     }
 
     /**
+     * Incomplete lock requests.
+     */
+    public function incompleteLockRequests(): HasMany
+    {
+        return $this->hasMany(IncompleteLockRequest::class, 'team_id');
+    }
+
+    public function latestIncompleteLockRequest()
+    {
+        return $this->hasOne(IncompleteLockRequest::class, 'team_id')->latestOfMany();
+    }
+
+    /**
      * Check if team is forming.
      */
     public function isForming(): bool

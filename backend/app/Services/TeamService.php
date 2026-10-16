@@ -11,11 +11,14 @@ use App\Exceptions\NotTeamLeaderException;
 use App\Exceptions\TeamFullException;
 use App\Exceptions\TeamLockedException;
 use App\Models\AcademicTerm;
+use App\Models\IncompleteLockRequest;
+use App\Models\SupervisorProfile;
 use App\Models\SupervisorRegistration;
 use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\TeamMember;
 use App\Models\User;
+use App\Services\AuditLogService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -420,5 +423,452 @@ class TeamService
         return User::whereIn('id', $registeredStudentIds)
             ->with(['faculty', 'department'])
             ->get();
+    }
+
+    /**
+     * Supervisor requests incomplete lock for a team (FR-16أ, US-012).
+     */
+    public function requestIncompleteLock(User $supervisorUser, int $teamId, ?string $reason = null): IncompleteLockRequest
+    {
+        return DB::transaction(function () use ($supervisorUser, $teamId, $reason) {
+            $team = Team::where('id', $teamId)->lockForUpdate()->firstOrFail();
+
+            $profile = SupervisorProfile::where('user_id', $supervisorUser->id)->first();
+            if (! $profile || $team->supervisor_id !== $profile->id) {
+                throw new InvalidArgumentException('لا يمكنك تقديم طلب قفل لفريق لا تشرف عليه.');
+            }
+
+            if ($team->status !== TeamStatus::Forming->value) {
+                throw new TeamLockedException('الفريق ليس في مرحلة التشكيل.');
+            }
+
+            $existing = IncompleteLockRequest::where('team_id', $team->id)
+                ->where('status', 'pending')
+                ->first();
+
+            if ($existing) {
+                throw new InvalidArgumentException('يوجد طلب قفل معلّق بالفعل لهذا الفريق.');
+            }
+
+            $request = IncompleteLockRequest::create([
+                'team_id'       => $team->id,
+                'supervisor_id' => $profile->id,
+                'requested_by'  => $supervisorUser->id,
+                'reason'        => $reason,
+                'status'        => 'pending',
+            ]);
+
+            AuditLogService::log(
+                actorId: $supervisorUser->id,
+                action: 'teams.incomplete_lock_request',
+                entityType: 'incomplete_lock_request',
+                entityId: $request->id,
+                oldValue: null,
+                newValue: ['team_id' => $team->id, 'reason' => $reason]
+            );
+
+            return $request->load(['team.members.student', 'supervisor.user', 'requester']);
+        });
+    }
+
+    /**
+     * Coordinator approves incomplete lock request (FR-16أ, US-013, BR-11).
+     * Locks the team with fewer members and records in audit log.
+     */
+    public function approveIncompleteLock(User $coordinator, int $requestId, ?string $notes = null): Team
+    {
+        return DB::transaction(function () use ($coordinator, $requestId, $notes) {
+            $request = IncompleteLockRequest::where('id', $requestId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($request->status !== 'pending') {
+                throw new InvalidArgumentException('تمت مراجعة هذا الطلب مسبقاً.');
+            }
+
+            $team = Team::where('id', $request->team_id)->lockForUpdate()->firstOrFail();
+
+            $oldStatus = $team->status;
+
+            $team->update([
+                'status'    => TeamStatus::Locked->value,
+                'locked_at' => now(),
+            ]);
+
+            TeamInvitation::where('team_id', $team->id)
+                ->where('status', TeamInvitationStatus::Pending->value)
+                ->update([
+                    'status'       => TeamInvitationStatus::Cancelled->value,
+                    'responded_at' => now(),
+                ]);
+
+            $request->update([
+                'status'      => 'approved',
+                'reviewed_by' => $coordinator->id,
+                'reviewed_at' => now(),
+                'notes'       => $notes,
+            ]);
+
+            AuditLogService::log(
+                actorId: $coordinator->id,
+                action: 'teams.approve_incomplete_lock',
+                entityType: 'team',
+                entityId: $team->id,
+                oldValue: ['status' => $oldStatus],
+                newValue: ['status' => TeamStatus::Locked->value, 'notes' => $notes, 'request_id' => $requestId]
+            );
+
+            return $team->load(['members.student', 'supervisor.user', 'leader']);
+        });
+    }
+
+    /**
+     * Coordinator rejects incomplete lock request (US-013, US-067, BR-11).
+     * The team remains forming without forced timeout or automatic distribution.
+     */
+    public function rejectIncompleteLock(User $coordinator, int $requestId, ?string $notes = null): IncompleteLockRequest
+    {
+        return DB::transaction(function () use ($coordinator, $requestId, $notes) {
+            $request = IncompleteLockRequest::where('id', $requestId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($request->status !== 'pending') {
+                throw new InvalidArgumentException('تمت مراجعة هذا الطلب مسبقاً.');
+            }
+
+            $request->update([
+                'status'      => 'rejected',
+                'reviewed_by' => $coordinator->id,
+                'reviewed_at' => now(),
+                'notes'       => $notes,
+            ]);
+
+            AuditLogService::log(
+                actorId: $coordinator->id,
+                action: 'teams.reject_incomplete_lock',
+                entityType: 'incomplete_lock_request',
+                entityId: $request->id,
+                oldValue: ['status' => 'pending'],
+                newValue: ['status' => 'rejected', 'notes' => $notes]
+            );
+
+            return $request->load(['team.members.student', 'supervisor.user', 'requester', 'reviewer']);
+        });
+    }
+
+    /**
+     * Exceptional team unlock by coordinator or admin (FR-17أ, US-017).
+     */
+    public function unlockTeam(User $actor, int $teamId, ?string $reason = null): Team
+    {
+        return DB::transaction(function () use ($actor, $teamId, $reason) {
+            $team = Team::where('id', $teamId)->lockForUpdate()->firstOrFail();
+
+            if ($team->status !== TeamStatus::Locked->value) {
+                throw new InvalidArgumentException('الفريق ليس في حالة قفل ليتم فك قفله.');
+            }
+
+            $oldStatus = $team->status;
+
+            $team->update([
+                'status'    => TeamStatus::Forming->value,
+                'locked_at' => null,
+            ]);
+
+            AuditLogService::log(
+                actorId: $actor->id,
+                action: 'teams.unlock',
+                entityType: 'team',
+                entityId: $team->id,
+                oldValue: ['status' => $oldStatus],
+                newValue: ['status' => TeamStatus::Forming->value, 'reason' => $reason]
+            );
+
+            return $team->load(['members.student', 'supervisor.user', 'leader']);
+        });
+    }
+
+    /**
+     * Coordinator locks all forming teams of a supervisor in one batch (FR-17ج, US-019).
+     */
+    public function bulkLockSupervisorTeams(User $coordinator, int $supervisorProfileId): array
+    {
+        return DB::transaction(function () use ($coordinator, $supervisorProfileId) {
+            $teams = Team::where('supervisor_id', $supervisorProfileId)
+                ->where('status', TeamStatus::Forming->value)
+                ->lockForUpdate()
+                ->get();
+
+            $lockedCount = 0;
+            $lockedTeamIds = [];
+
+            foreach ($teams as $team) {
+                $memberCount = TeamMember::where('team_id', $team->id)->whereNull('left_at')->count();
+                if ($memberCount > 0) {
+                    $team->update([
+                        'status'    => TeamStatus::Locked->value,
+                        'locked_at' => now(),
+                    ]);
+
+                    TeamInvitation::where('team_id', $team->id)
+                        ->where('status', TeamInvitationStatus::Pending->value)
+                        ->update([
+                            'status'       => TeamInvitationStatus::Cancelled->value,
+                            'responded_at' => now(),
+                        ]);
+
+                    AuditLogService::log(
+                        actorId: $coordinator->id,
+                        action: 'teams.bulk_lock',
+                        entityType: 'team',
+                        entityId: $team->id,
+                        oldValue: ['status' => TeamStatus::Forming->value],
+                        newValue: ['status' => TeamStatus::Locked->value, 'supervisor_id' => $supervisorProfileId]
+                    );
+
+                    $lockedCount++;
+                    $lockedTeamIds[] = $team->id;
+                }
+            }
+
+            return [
+                'supervisor_id' => $supervisorProfileId,
+                'locked_count'  => $lockedCount,
+                'team_ids'      => $lockedTeamIds,
+            ];
+        });
+    }
+
+    /**
+     * Coordinator manually assigns an unassigned student to a team (FR-15, US-014).
+     * Enforces BR-01 (same supervisor) and team size limit (FR-15أ).
+     */
+    public function manualAssignStudent(User $coordinator, int $teamId, int $studentId): TeamMember
+    {
+        return DB::transaction(function () use ($coordinator, $teamId, $studentId) {
+            $team = Team::where('id', $teamId)->lockForUpdate()->firstOrFail();
+
+            if ($team->status === TeamStatus::Closed->value) {
+                throw new InvalidArgumentException('لا يمكن إضافة عضو إلى فريق مغلق.');
+            }
+
+            $activeCount = TeamMember::where('team_id', $team->id)->whereNull('left_at')->lockForUpdate()->count();
+            if ($activeCount >= $team->team_size_limit) {
+                throw new TeamFullException('اكتمل الحد الأقصى لحجم هذا الفريق.');
+            }
+
+            $reg = SupervisorRegistration::where('student_id', $studentId)
+                ->where('academic_term_id', $team->academic_term_id)
+                ->where('status', 'active')
+                ->lockForUpdate()
+                ->first();
+
+            if (! $reg || $reg->supervisor_id !== $team->supervisor_id) {
+                throw new DifferentSupervisorException('يجب أن يكون الطالب مسجلاً لدى نفس المشرف وفق BR-01.');
+            }
+
+            $existing = TeamMember::where('student_id', $studentId)
+                ->whereNull('left_at')
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing) {
+                throw new AlreadyInTeamException('الطالب منضم بالفعل إلى فريق نشط.');
+            }
+
+            $member = TeamMember::create([
+                'team_id'    => $team->id,
+                'student_id' => $studentId,
+                'joined_at'  => now(),
+            ]);
+
+            TeamInvitation::where('invited_student_id', $studentId)
+                ->where('status', TeamInvitationStatus::Pending->value)
+                ->update([
+                    'status'       => TeamInvitationStatus::Cancelled->value,
+                    'responded_at' => now(),
+                ]);
+
+            if ($team->status === TeamStatus::Forming->value && ($activeCount + 1) >= $team->team_size_limit) {
+                $team->update([
+                    'status'    => TeamStatus::Locked->value,
+                    'locked_at' => now(),
+                ]);
+
+                TeamInvitation::where('team_id', $team->id)
+                    ->where('status', TeamInvitationStatus::Pending->value)
+                    ->update([
+                        'status'       => TeamInvitationStatus::Cancelled->value,
+                        'responded_at' => now(),
+                    ]);
+            }
+
+            AuditLogService::log(
+                actorId: $coordinator->id,
+                action: 'teams.manual_assign',
+                entityType: 'team',
+                entityId: $team->id,
+                oldValue: null,
+                newValue: ['student_id' => $studentId, 'assigned_by' => $coordinator->id]
+            );
+
+            return $member->load(['student', 'team']);
+        });
+    }
+
+    /**
+     * Coordinator transfers a team to a new supervisor (FR-17, US-018).
+     */
+    public function transferTeam(User $coordinator, int $teamId, int $newSupervisorProfileId, ?string $reason = null): Team
+    {
+        return DB::transaction(function () use ($coordinator, $teamId, $newSupervisorProfileId, $reason) {
+            $team = Team::where('id', $teamId)->lockForUpdate()->firstOrFail();
+
+            $newSupervisor = SupervisorProfile::with('user')->where('id', $newSupervisorProfileId)->lockForUpdate()->firstOrFail();
+
+            $oldSupervisorId = $team->supervisor_id;
+            if ($oldSupervisorId === $newSupervisorProfileId) {
+                throw new InvalidArgumentException('الفريق مسجل بالفعل لدى هذا المشرف.');
+            }
+
+            $team->update([
+                'supervisor_id' => $newSupervisorProfileId,
+            ]);
+
+            $activeMemberIds = TeamMember::where('team_id', $team->id)
+                ->whereNull('left_at')
+                ->pluck('student_id');
+
+            SupervisorRegistration::whereIn('student_id', $activeMemberIds)
+                ->where('academic_term_id', $team->academic_term_id)
+                ->where('status', 'active')
+                ->update([
+                    'supervisor_id' => $newSupervisorProfileId,
+                ]);
+
+            AuditLogService::log(
+                actorId: $coordinator->id,
+                action: 'teams.transfer',
+                entityType: 'team',
+                entityId: $team->id,
+                oldValue: ['supervisor_id' => $oldSupervisorId],
+                newValue: ['supervisor_id' => $newSupervisorProfileId, 'reason' => $reason]
+            );
+
+            return $team->load(['members.student', 'supervisor.user', 'leader']);
+        });
+    }
+
+    /**
+     * Get unassigned students grouped by supervisor (FR-15, US-015, US-016, BR-11).
+     */
+    public function getUnassignedStudents(?int $termId = null): array
+    {
+        $term = $termId
+            ? AcademicTerm::find($termId)
+            : AcademicTerm::where('is_active', true)->first();
+
+        if (! $term) {
+            return [];
+        }
+
+        $studentsInTeams = TeamMember::whereNull('left_at')->pluck('student_id');
+
+        $registrations = SupervisorRegistration::with(['student.department', 'student.faculty', 'supervisor.user'])
+            ->where('academic_term_id', $term->id)
+            ->where('status', 'active')
+            ->whereNotIn('student_id', $studentsInTeams)
+            ->get();
+
+        $grouped = [];
+        foreach ($registrations as $reg) {
+            $supId = $reg->supervisor_id;
+            if (! isset($grouped[$supId])) {
+                $grouped[$supId] = [
+                    'supervisor' => [
+                        'id'         => $reg->supervisor?->id,
+                        'name'       => $reg->supervisor?->user?->name,
+                        'department' => $reg->supervisor?->user?->department?->name,
+                    ],
+                    'count'    => 0,
+                    'students' => [],
+                ];
+            }
+
+            $grouped[$supId]['count']++;
+            $grouped[$supId]['students'][] = [
+                'id'            => $reg->student->id,
+                'name'          => $reg->student->name,
+                'email'         => $reg->student->email,
+                'university_id' => $reg->student->university_id,
+                'department'    => $reg->student->department?->name,
+                'registered_at' => $reg->registered_at,
+                'status'        => 'unassigned',
+                'status_label'  => 'معلّق — بلا فريق',
+            ];
+        }
+
+        return array_values($grouped);
+    }
+
+    /**
+     * Get incomplete lock requests.
+     */
+    public function getIncompleteLockRequests(?string $status = null): Collection
+    {
+        $query = IncompleteLockRequest::with([
+            'team.members.student',
+            'team.leader',
+            'supervisor.user',
+            'requester',
+            'reviewer',
+        ])->orderByDesc('created_at');
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        return $query->get();
+    }
+
+    /**
+     * Get all teams for coordinator with filters.
+     */
+    public function getAllTeamsForCoordinator(?array $filters = null)
+    {
+        $query = Team::with([
+            'supervisor.user',
+            'leader',
+            'members.student',
+            'academicTerm',
+            'latestIncompleteLockRequest',
+        ])->withCount(['members' => function ($q) {
+            $q->whereNull('left_at');
+        }]);
+
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (! empty($filters['supervisor_id'])) {
+            $query->where('supervisor_id', $filters['supervisor_id']);
+        }
+
+        if (! empty($filters['term_id'])) {
+            $query->where('academic_term_id', $filters['term_id']);
+        }
+
+        if (! empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhereHas('leader', function ($lq) use ($search) {
+                      $lq->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        return $query->orderByDesc('created_at')->get();
     }
 }

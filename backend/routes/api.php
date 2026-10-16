@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AcademicTermController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CoordinatorTeamController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\RegistrationController;
@@ -105,6 +106,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('/{id}/invitations',           [TeamInvitationController::class, 'invite'])->name('invite');
         Route::delete('/{id}/members/{studentId}', [TeamController::class, 'removeMember'])->name('removeMember');
         Route::post('/{id}/leave',                 [TeamController::class, 'leave'])->name('leave');
+        Route::post('/{id}/request-incomplete-lock', [TeamController::class, 'requestIncompleteLock'])->name('requestIncompleteLock');
     });
 
     // Phase 1.0.6: Team Invitations
@@ -114,4 +116,18 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('/{id}/reject', [TeamInvitationController::class, 'reject'])->name('reject');
         Route::delete('/{id}',      [TeamInvitationController::class, 'cancel'])->name('cancel');
     });
+
+    // Phase 1.0.7: Coordinator Team Management & Locking (FR-15, FR-16أ, FR-17, BR-11)
+    Route::prefix('coordinator')->name('coordinator.')->group(function () {
+        Route::get('/teams',                             [CoordinatorTeamController::class, 'index'])->name('teams.index');
+        Route::post('/teams/{id}/unlock',                [CoordinatorTeamController::class, 'unlock'])->name('teams.unlock');
+        Route::post('/teams/bulk-lock',                  [CoordinatorTeamController::class, 'bulkLock'])->name('teams.bulkLock');
+        Route::post('/teams/{id}/transfer',              [CoordinatorTeamController::class, 'transfer'])->name('teams.transfer');
+        Route::post('/teams/{id}/assign-student',        [CoordinatorTeamController::class, 'assignStudent'])->name('teams.assignStudent');
+        Route::get('/incomplete-locks',                  [CoordinatorTeamController::class, 'incompleteLocks'])->name('incompleteLocks.index');
+        Route::post('/incomplete-locks/{id}/approve',    [CoordinatorTeamController::class, 'approveIncompleteLock'])->name('incompleteLocks.approve');
+        Route::post('/incomplete-locks/{id}/reject',     [CoordinatorTeamController::class, 'rejectIncompleteLock'])->name('incompleteLocks.reject');
+        Route::get('/unassigned-students',               [CoordinatorTeamController::class, 'unassignedStudents'])->name('unassignedStudents.index');
+    });
 });
+
