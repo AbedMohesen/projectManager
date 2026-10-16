@@ -46,5 +46,17 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('requestIncompleteLock', function (User $user) {
             return $user->hasRole(UserRoleScope::Supervisor) || $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
         });
+
+        Gate::define('manageStageTemplates', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
+
+        Gate::define('extendStageDeadline', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
+
+        Gate::define('modifyTemplateAfterTeamLock', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
     }
 }

@@ -6,6 +6,9 @@ use App\Http\Controllers\CoordinatorTeamController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\StageController;
+use App\Http\Controllers\StageDeadlineExtensionController;
+use App\Http\Controllers\StageTemplateController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TeamController;
@@ -128,6 +131,28 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('/incomplete-locks/{id}/approve',    [CoordinatorTeamController::class, 'approveIncompleteLock'])->name('incompleteLocks.approve');
         Route::post('/incomplete-locks/{id}/reject',     [CoordinatorTeamController::class, 'rejectIncompleteLock'])->name('incompleteLocks.reject');
         Route::get('/unassigned-students',               [CoordinatorTeamController::class, 'unassignedStudents'])->name('unassignedStudents.index');
+    });
+
+    // Phase 1.1.1: Stage Templates (FR-18, US-055)
+    Route::prefix('stage-templates')->name('stageTemplates.')->group(function () {
+        Route::get('/',                     [StageTemplateController::class, 'index'])->name('index');
+        Route::post('/',                    [StageTemplateController::class, 'store'])->name('store');
+        Route::get('/{id}',                 [StageTemplateController::class, 'show'])->name('show');
+        Route::put('/{id}',                 [StageTemplateController::class, 'update'])->name('update');
+        Route::delete('/{id}',              [StageTemplateController::class, 'destroy'])->name('destroy');
+        Route::post('/{id}/apply-to-team',  [StageTemplateController::class, 'applyToTeam'])->name('applyToTeam');
+    });
+
+    // Phase 1.1.1: Operational Stages (FR-18, FR-18أ, FR-18ب, US-093)
+    Route::get('/teams/{teamId}/stages', [StageController::class, 'index'])->name('teams.stages.index');
+    Route::prefix('stages')->name('stages.')->group(function () {
+        Route::get('/{id}',                     [StageController::class, 'show'])->name('show');
+        Route::put('/{id}',                     [StageController::class, 'update'])->name('update');
+        Route::post('/{id}/lock',               [StageController::class, 'lock'])->name('lock');
+
+        // Phase 1.1.1: Stage Deadline Extensions (FR-20أ, US-056)
+        Route::post('/{id}/extensions',         [StageDeadlineExtensionController::class, 'store'])->name('extensions.store');
+        Route::get('/{id}/extensions',          [StageDeadlineExtensionController::class, 'index'])->name('extensions.index');
     });
 });
 

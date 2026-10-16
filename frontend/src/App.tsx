@@ -17,6 +17,8 @@ const InvitationsPage       = lazy(() => import('@/pages/InvitationsPage'))
 const CoordinatorTeamsPage       = lazy(() => import('@/pages/coordinator/CoordinatorTeamsPage'))
 const IncompleteLockRequestsPage = lazy(() => import('@/pages/coordinator/IncompleteLockRequestsPage'))
 const UnassignedStudentsPage     = lazy(() => import('@/pages/coordinator/UnassignedStudentsPage'))
+const StageTemplatesPage         = lazy(() => import('@/pages/stages/StageTemplatesPage'))
+const StageEditorPage            = lazy(() => import('@/pages/stages/StageEditorPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -200,6 +202,24 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['coordinator', 'admin']}>
                   <UnassignedStudentsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Stage Templates & Workflow Stages (Phase 1.1.1, FR-18) */}
+            <Route
+              path="/coordinator/stage-templates"
+              element={
+                <ProtectedRoute allowedRoles={['coordinator', 'admin']}>
+                  <StageTemplatesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/teams/:teamId/stages"
+              element={
+                <ProtectedRoute allowedRoles={['coordinator', 'admin', 'supervisor']}>
+                  <StageEditorPage />
                 </ProtectedRoute>
               }
             />

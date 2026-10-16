@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AdminNav } from '@/components/layout/AdminNav'
 import {
   useCoordinatorTeams,
@@ -21,6 +22,7 @@ import {
   X,
   FileText,
   CheckCircle2,
+  Layers,
 } from 'lucide-react'
 import type { Team } from '@/types/team'
 import type { SupervisorProfile } from '@/types/supervisor'
@@ -363,6 +365,14 @@ export default function CoordinatorTeamsPage() {
 
                         <td className="py-3.5 px-4 text-end">
                           <div className="flex items-center justify-end gap-1.5">
+                            <Link
+                              to={`/teams/${team.id}/stages`}
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                              title="استعراض وتعديل مراحل الفريق والمهل (FR-18)"
+                            >
+                              <Layers className="w-3 h-3 text-blue-600" />
+                              <span>المراحل</span>
+                            </Link>
                             {isLocked ? (
                               (isCoordinator || isAdmin) && (
                                 <button

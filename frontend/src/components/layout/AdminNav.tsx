@@ -12,6 +12,7 @@ import {
   Mail,
   FileText,
   UserX,
+  Layers,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useAuth } from '@/hooks/useAuth'
@@ -51,6 +52,7 @@ export function AdminNav() {
     ...(isAdmin
       ? [
           { name: 'إدارة الفرق', path: '/coordinator/teams', icon: Users },
+          { name: 'قوالب المراحل', path: '/coordinator/stage-templates', icon: Layers },
           { name: 'طلبات القفل الناقص', path: '/coordinator/incomplete-locks', icon: FileText },
           { name: 'الطلاب المعلقون (BR-11)', path: '/coordinator/unassigned', icon: UserX },
           { name: t('academic.faculties', 'الكليات'), path: '/admin/faculties', icon: Building2 },
@@ -60,6 +62,7 @@ export function AdminNav() {
       : isCoordinator
       ? [
           { name: 'إدارة الفرق', path: '/coordinator/teams', icon: Users },
+          { name: 'قوالب المراحل', path: '/coordinator/stage-templates', icon: Layers },
           { name: 'طلبات القفل الناقص', path: '/coordinator/incomplete-locks', icon: FileText },
           { name: 'الطلاب المعلقون (BR-11)', path: '/coordinator/unassigned', icon: UserX },
           { name: t('academic.terms', 'الفصول الدراسية'), path: '/admin/academic-terms', icon: CalendarDays },

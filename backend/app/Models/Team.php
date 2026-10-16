@@ -123,6 +123,14 @@ class Team extends Model
     }
 
     /**
+     * Operational project stages.
+     */
+    public function stages(): HasMany
+    {
+        return $this->hasMany(Stage::class)->orderBy('due_at');
+    }
+
+    /**
      * Check if team is forming.
      */
     public function isForming(): bool
