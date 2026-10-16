@@ -19,6 +19,7 @@ const IncompleteLockRequestsPage = lazy(() => import('@/pages/coordinator/Incomp
 const UnassignedStudentsPage     = lazy(() => import('@/pages/coordinator/UnassignedStudentsPage'))
 const StageTemplatesPage         = lazy(() => import('@/pages/stages/StageTemplatesPage'))
 const StageEditorPage            = lazy(() => import('@/pages/stages/StageEditorPage'))
+const SubmissionPage             = lazy(() => import('@/pages/submissions/SubmissionPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -218,8 +219,18 @@ export default function App() {
             <Route
               path="/teams/:teamId/stages"
               element={
-                <ProtectedRoute allowedRoles={['coordinator', 'admin', 'supervisor']}>
+                <ProtectedRoute allowedRoles={['coordinator', 'admin', 'supervisor', 'student']}>
                   <StageEditorPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Submissions & Deliverables (Phase 1.1.2, FR-19, FR-20, FR-21, FR-22) */}
+            <Route
+              path="/stages/:stageId/submissions"
+              element={
+                <ProtectedRoute>
+                  <SubmissionPage />
                 </ProtectedRoute>
               }
             />

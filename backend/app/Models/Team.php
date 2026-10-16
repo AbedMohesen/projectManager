@@ -137,4 +137,12 @@ class Team extends Model
     {
         return $this->status === TeamStatus::Forming->value;
     }
+
+    /**
+     * Team stage submissions.
+     */
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(Submission::class);
+    }
 }

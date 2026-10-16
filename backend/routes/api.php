@@ -9,6 +9,8 @@ use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\StageController;
 use App\Http\Controllers\StageDeadlineExtensionController;
 use App\Http\Controllers\StageTemplateController;
+use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\SubmissionVersionController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TeamController;
@@ -153,6 +155,15 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         // Phase 1.1.1: Stage Deadline Extensions (FR-20أ, US-056)
         Route::post('/{id}/extensions',         [StageDeadlineExtensionController::class, 'store'])->name('extensions.store');
         Route::get('/{id}/extensions',          [StageDeadlineExtensionController::class, 'index'])->name('extensions.index');
+
+        // Phase 1.1.2: Submissions (FR-19, FR-20, FR-21, FR-22)
+        Route::post('/{id}/submissions',                  [SubmissionController::class, 'store'])->name('submissions.store');
+        Route::get('/{id}/submissions',                   [SubmissionController::class, 'show'])->name('submissions.show');
+        Route::post('/{id}/submissions/presigned-upload', [SubmissionController::class, 'presignedUpload'])->name('submissions.presignedUpload');
     });
+
+    // Phase 1.1.2: Submission Versions & Downloads (FR-21ب, FR-23أ)
+    Route::get('/submissions/{id}/versions',              [SubmissionVersionController::class, 'index'])->name('submissions.versions.index');
+    Route::get('/submission-versions/{id}/download',      [SubmissionController::class, 'download'])->name('submissionVersions.download');
 });
 

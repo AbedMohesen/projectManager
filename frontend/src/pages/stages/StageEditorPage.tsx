@@ -27,6 +27,7 @@ import {
   ShieldCheck,
   PlusCircle,
   ArrowRight,
+  FileText,
 } from 'lucide-react'
 import type { Stage, StageTemplate } from '@/types/stage'
 import { useCoordinatorTeams } from '@/hooks/useCoordinator'
@@ -338,7 +339,17 @@ export default function StageEditorPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 self-start md:self-auto shrink-0">
+                      {/* Submissions & Deliverables Link (Phase 1.1.2) */}
+                      <Link
+                        to={`/stages/${stage.id}/submissions`}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-800 font-semibold text-xs transition-colors"
+                        title="إيداع أو استعراض تسليمات هذه المرحلة (FR-19)"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-blue-700" />
+                        <span>التسليمات والمخرجات</span>
+                      </Link>
+
                       {/* Coordinator Official Deadline Extension (FR-20أ, US-056) */}
                       {(isCoordinator || isAdmin) && (
                         <Button

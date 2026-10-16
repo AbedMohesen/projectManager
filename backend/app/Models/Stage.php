@@ -52,4 +52,14 @@ class Stage extends Model
     {
         return $this->hasOne(StageDeadlineExtension::class)->latestOfMany();
     }
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(Submission::class);
+    }
+
+    public function submission(): HasOne
+    {
+        return $this->hasOne(Submission::class)->latestOfMany();
+    }
 }
