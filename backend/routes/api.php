@@ -6,6 +6,7 @@ use App\Http\Controllers\CoordinatorTeamController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\EvaluationController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\StageController;
 use App\Http\Controllers\StageDeadlineExtensionController;
@@ -178,5 +179,14 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::get('/stages/{stageId}/evaluation',            [EvaluationController::class, 'show'])->name('stages.evaluation.show');
     Route::post('/evaluations/{evaluationId}/approve',     [EvaluationController::class, 'approve'])->name('evaluations.approve');
     Route::get('/teams/{teamId}/evaluations',              [EvaluationController::class, 'indexByTeam'])->name('teams.evaluations.index');
+
+    // Phase 1.1.5: In-Platform Notifications (FR-32, FR-32أ, FR-32ب, FR-32د)
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/',               [NotificationController::class, 'index'])->name('index');
+        Route::get('/unread-count',   [NotificationController::class, 'unreadCount'])->name('unreadCount');
+        Route::post('/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('markAllAsRead');
+        Route::post('/{id}/read',     [NotificationController::class, 'markAsRead'])->name('markAsRead');
+        Route::delete('/{id}',        [NotificationController::class, 'destroy'])->name('destroy');
+    });
 });
 

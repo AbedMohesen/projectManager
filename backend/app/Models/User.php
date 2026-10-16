@@ -135,6 +135,11 @@ class User extends Authenticatable
         return $this->hasMany(TeamInvitation::class, 'invited_by');
     }
 
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
     // ─── Helper Methods ───────────────────────────────────────────────────────
 
     /**

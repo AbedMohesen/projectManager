@@ -618,6 +618,21 @@ class SubmissionService
                 ],
             ]);
 
+            $team = $submission->stage->team;
+            $team->loadMissing('activeMembers');
+            if ($team && $team->activeMembers) {
+                foreach ($team->activeMembers as $member) {
+                    app(\App\Services\NotificationService::class)->send(
+                        $member->student_id,
+                        'notifications.revision_requested',
+                        [
+                            'stage_title' => $submission->stage->title,
+                            'notes'       => $notes,
+                        ]
+                    );
+                }
+            }
+
             return $revisionRequest->fresh(['submission', 'requestedBy']);
         });
     }

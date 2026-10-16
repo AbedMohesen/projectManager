@@ -78,6 +78,14 @@ class Team extends Model
     }
 
     /**
+     * Alias for active team members.
+     */
+    public function activeMembers(): HasMany
+    {
+        return $this->members();
+    }
+
+    /**
      * All membership history (including former members).
      */
     public function allMembers(): HasMany

@@ -22,6 +22,7 @@ const StageEditorPage            = lazy(() => import('@/pages/stages/StageEditor
 const SubmissionPage             = lazy(() => import('@/pages/submissions/SubmissionPage'))
 const EvaluationPage             = lazy(() => import('@/pages/evaluations/EvaluationPage'))
 const EvaluationListPage         = lazy(() => import('@/pages/evaluations/EvaluationListPage'))
+const NotificationsPage          = lazy(() => import('@/pages/NotificationsPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -251,6 +252,16 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <EvaluationListPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* In-Platform Notifications (Phase 1.1.5, FR-32, US-105) */}
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationsPage />
                 </ProtectedRoute>
               }
             />

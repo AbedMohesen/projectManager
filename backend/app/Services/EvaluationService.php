@@ -165,6 +165,20 @@ class EvaluationService
             $evaluation->fresh()->toArray()
         );
 
+        $evaluation->loadMissing(['team.activeMembers', 'stage']);
+        if ($evaluation->team && $evaluation->team->activeMembers) {
+            foreach ($evaluation->team->activeMembers as $member) {
+                app(\App\Services\NotificationService::class)->send(
+                    $member->student_id,
+                    'notifications.evaluation_approved',
+                    [
+                        'stage_title' => $evaluation->stage->title,
+                        'team_name'   => $evaluation->team->name ?? ('فريق #' . $evaluation->team->id),
+                    ]
+                );
+            }
+        }
+
         return $evaluation->load(['stage', 'team', 'evaluator.user']);
     }
 

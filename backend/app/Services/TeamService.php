@@ -180,6 +180,16 @@ class TeamService
                 'status'             => TeamInvitationStatus::Pending->value,
             ]);
 
+            app(NotificationService::class)->send(
+                $invitedStudentId,
+                'notifications.team_invitation',
+                [
+                    'team_name'    => $team->name ?? ('فريق #' . $team->id),
+                    'inviter_name' => $leader->name,
+                    'team_id'      => $team->id,
+                ]
+            );
+
             return $invitation->load(['invitedStudent', 'invitedBy', 'team']);
         });
     }
@@ -272,6 +282,17 @@ class TeamService
                     ]);
             }
 
+            if ($team->leader_id && $team->leader_id !== $student->id) {
+                app(NotificationService::class)->send(
+                    $team->leader_id,
+                    'notifications.team_invitation_accepted',
+                    [
+                        'student_name' => $student->name,
+                        'team_name'    => $team->name ?? ('فريق #' . $team->id),
+                    ]
+                );
+            }
+
             return $member->load(['student', 'team']);
         });
     }
@@ -282,7 +303,8 @@ class TeamService
     public function rejectInvitation(User $student, int $invitationId): TeamInvitation
     {
         return DB::transaction(function () use ($student, $invitationId) {
-            $invitation = TeamInvitation::where('id', $invitationId)
+            $invitation = TeamInvitation::with('team')
+                ->where('id', $invitationId)
                 ->where('invited_student_id', $student->id)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -295,6 +317,17 @@ class TeamService
                 'status'       => TeamInvitationStatus::Rejected->value,
                 'responded_at' => now(),
             ]);
+
+            if ($invitation->team && $invitation->team->leader_id) {
+                app(NotificationService::class)->send(
+                    $invitation->team->leader_id,
+                    'notifications.team_invitation_rejected',
+                    [
+                        'student_name' => $student->name,
+                        'team_name'    => $invitation->team->name ?? ('فريق #' . $invitation->team->id),
+                    ]
+                );
+            }
 
             return $invitation;
         });

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useAuth } from '@/hooks/useAuth'
+import { NotificationBell } from '@/components/notifications/NotificationBell'
 
 export function AdminNav() {
   const { t } = useTranslation()
@@ -115,8 +116,10 @@ export function AdminNav() {
             </nav>
           </div>
 
-          {/* User & Logout */}
-          <div className="flex items-center gap-4">
+          {/* User & Notifications & Logout */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <NotificationBell />
+
             <div className="text-end hidden md:block">
               <span className="text-sm font-semibold text-slate-800 block">
                 {user?.name}

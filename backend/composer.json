@@ -8,6 +8,7 @@
         "php": "^8.2",
         "dedoc/scramble": "^0.13.47",
         "laravel/framework": "^11.0",
+        "laravel/reverb": "*",
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^2.9",
         "predis/predis": "^3.7"
