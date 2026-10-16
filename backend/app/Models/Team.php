@@ -145,4 +145,12 @@ class Team extends Model
     {
         return $this->hasMany(Submission::class);
     }
+
+    /**
+     * Team stage evaluations (FR-24, FR-25, FR-26).
+     */
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(Evaluation::class);
+    }
 }

@@ -20,6 +20,8 @@ const UnassignedStudentsPage     = lazy(() => import('@/pages/coordinator/Unassi
 const StageTemplatesPage         = lazy(() => import('@/pages/stages/StageTemplatesPage'))
 const StageEditorPage            = lazy(() => import('@/pages/stages/StageEditorPage'))
 const SubmissionPage             = lazy(() => import('@/pages/submissions/SubmissionPage'))
+const EvaluationPage             = lazy(() => import('@/pages/evaluations/EvaluationPage'))
+const EvaluationListPage         = lazy(() => import('@/pages/evaluations/EvaluationListPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -231,6 +233,24 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <SubmissionPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Stage Evaluation & Grading (Phase 1.1.4, FR-24, FR-25, FR-26) */}
+            <Route
+              path="/stages/:stageId/evaluation"
+              element={
+                <ProtectedRoute>
+                  <EvaluationPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/teams/:teamId/evaluations"
+              element={
+                <ProtectedRoute>
+                  <EvaluationListPage />
                 </ProtectedRoute>
               }
             />

@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CoordinatorTeamController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\FacultyController;
+use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\StageController;
 use App\Http\Controllers\StageDeadlineExtensionController;
@@ -171,5 +172,11 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('/submissions/{id}/revisions',            [SubmissionRevisionRequestController::class, 'store'])->name('submissions.revisions.store');
     Route::get('/submissions/{id}/revisions',             [SubmissionRevisionRequestController::class, 'index'])->name('submissions.revisions.index');
     Route::post('/submission-revisions/{id}/cancel',      [SubmissionRevisionRequestController::class, 'cancel'])->name('submissions.revisions.cancel');
+
+    // Phase 1.1.4: Stage Evaluation & Grading (FR-24, FR-25, FR-25أ-د, FR-26)
+    Route::post('/stages/{stageId}/evaluation',           [EvaluationController::class, 'store'])->name('stages.evaluation.store');
+    Route::get('/stages/{stageId}/evaluation',            [EvaluationController::class, 'show'])->name('stages.evaluation.show');
+    Route::post('/evaluations/{evaluationId}/approve',     [EvaluationController::class, 'approve'])->name('evaluations.approve');
+    Route::get('/teams/{teamId}/evaluations',              [EvaluationController::class, 'indexByTeam'])->name('teams.evaluations.index');
 });
 

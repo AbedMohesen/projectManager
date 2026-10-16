@@ -62,4 +62,9 @@ class Stage extends Model
     {
         return $this->hasOne(Submission::class)->latestOfMany();
     }
+
+    public function evaluation(): HasOne
+    {
+        return $this->hasOne(Evaluation::class);
+    }
 }

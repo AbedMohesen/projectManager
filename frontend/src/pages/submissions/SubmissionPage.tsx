@@ -9,11 +9,18 @@ import {
   useRequestRevisionMutation,
   useCancelRevisionMutation,
 } from '@/hooks/useSubmissions'
+import {
+  useStageEvaluation,
+  useSaveEvaluationMutation,
+  useApproveEvaluationMutation,
+} from '@/hooks/useEvaluations'
 import { useAuth } from '@/hooks/useAuth'
 import { SubmissionForm } from '@/components/submission/SubmissionForm'
 import { SubmissionVersionList } from '@/components/submission/SubmissionVersionList'
 import { RevisionRequestModal } from '@/components/submission/RevisionRequestModal'
 import { RevisionList } from '@/components/submission/RevisionList'
+import { EvaluationCard } from '@/components/evaluation/EvaluationCard'
+import { EvaluationForm } from '@/components/evaluation/EvaluationForm'
 import { Badge } from '@/components/ui/Badge'
 import {
   ArrowRight,
@@ -28,15 +35,17 @@ import {
   FileText,
   History,
   RotateCcw,
+  Award,
 } from 'lucide-react'
 import type { Stage } from '@/types/stage'
+import type { SaveEvaluationPayload } from '@/types/evaluation'
 
 export default function SubmissionPage() {
   const { stageId: stageIdParam } = useParams<{ stageId: string }>()
   const stageId = Number(stageIdParam)
   const { user } = useAuth()
 
-  const [activeTab, setActiveTab] = useState<'submit' | 'history' | 'revisions'>('submit')
+  const [activeTab, setActiveTab] = useState<'submit' | 'history' | 'revisions' | 'evaluation'>('submit')
   const [successToast, setSuccessToast] = useState<string | null>(null)
   const [isRevisionModalOpen, setIsRevisionModalOpen] = useState(false)
 
@@ -99,6 +108,36 @@ export default function SubmissionPage() {
     await refetch()
     await refetchRevisions()
     setTimeout(() => setSuccessToast(null), 5000)
+  }
+
+  // Stage Evaluation queries & mutations (FR-24..26)
+  const { data: evaluation, refetch: refetchEvaluation } = useStageEvaluation(stageId)
+  const saveEvaluationMutation = useSaveEvaluationMutation(stageId)
+  const approveEvaluationMutation = useApproveEvaluationMutation(stageId)
+
+  const isAssignedSupervisor =
+    isSupervisor &&
+    Boolean(user?.supervisor_profile_id) &&
+    stage?.team?.supervisor_id === user?.supervisor_profile_id
+
+  const handleSaveEvaluation = async (payload: SaveEvaluationPayload) => {
+    await saveEvaluationMutation.mutateAsync(payload)
+    await refetchEvaluation()
+    setSuccessToast(
+      payload.status === 'approved'
+        ? 'تم اعتماد التقييم ونشره للفريق بنجاح.'
+        : 'تم حفظ مسودة التقييم بنجاح.'
+    )
+    setTimeout(() => setSuccessToast(null), 5000)
+  }
+
+  const handleApproveEvaluation = async () => {
+    if (evaluation?.id) {
+      await approveEvaluationMutation.mutateAsync(evaluation.id)
+      await refetchEvaluation()
+      setSuccessToast('تم اعتماد التقييم ونشره للفريق بنجاح.')
+      setTimeout(() => setSuccessToast(null), 5000)
+    }
   }
 
   const formatDate = (dateStr?: string | null) => {
@@ -372,6 +411,22 @@ export default function SubmissionPage() {
             <RotateCcw className="w-3.5 h-3.5" />
             <span>طلبات التعديل ({revisionRequests.length})</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('evaluation')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+              activeTab === 'evaluation'
+                ? 'bg-blue-800 text-white shadow-xs'
+                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+            }`}
+          >
+            <Award className="w-3.5 h-3.5" />
+            <span>التقييم المرحلي (FR-24..26)</span>
+            {evaluation?.status === 'approved' && (
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+            )}
+          </button>
         </div>
 
         {/* Tab Content */}
@@ -407,6 +462,26 @@ export default function SubmissionPage() {
             onCancel={handleCancelRevision}
             isCancelling={cancelRevisionMutation.isPending}
           />
+        )}
+
+        {activeTab === 'evaluation' && (
+          <div className="space-y-6">
+            {isAssignedSupervisor && (
+              <EvaluationForm
+                stage={stage}
+                existingEvaluation={evaluation}
+                onSubmit={handleSaveEvaluation}
+                isSubmitting={saveEvaluationMutation.isPending}
+              />
+            )}
+            <EvaluationCard
+              evaluation={evaluation ?? null}
+              stage={stage}
+              isSupervisor={isAssignedSupervisor}
+              onApprove={handleApproveEvaluation}
+              isApproving={approveEvaluationMutation.isPending}
+            />
+          </div>
         )}
 
         {/* Supervisor Request Revision Modal (FR-23) */}
