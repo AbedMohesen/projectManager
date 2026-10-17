@@ -5,9 +5,11 @@ namespace App\Providers;
 use App\Enums\UserRoleScope;
 use App\Models\Conversation;
 use App\Models\Meeting;
+use App\Models\MeetingMinutes;
 use App\Models\Message;
 use App\Models\User;
 use App\Policies\ConversationPolicy;
+use App\Policies\MeetingMinutesPolicy;
 use App\Policies\MeetingPolicy;
 use App\Policies\MessagePolicy;
 use Illuminate\Support\Facades\Gate;
@@ -68,5 +70,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Conversation::class, ConversationPolicy::class);
         Gate::policy(Message::class, MessagePolicy::class);
         Gate::policy(Meeting::class, MeetingPolicy::class);
+        Gate::policy(MeetingMinutes::class, MeetingMinutesPolicy::class);
     }
 }

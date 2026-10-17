@@ -8,6 +8,7 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\MeetingController;
+use App\Http\Controllers\MeetingMinutesController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RegistrationController;
@@ -211,4 +212,11 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('/{meeting}/cancel', [MeetingController::class, 'cancel'])->name('cancel');
         Route::delete('/{meeting}', [MeetingController::class, 'destroy'])->name('destroy');
     });
+
+    // Phase 1.2.3: Meeting Minutes Management (FR-29, FR-29a, FR-29b, FR-29c)
+    Route::get('/meetings/{meeting}/minutes', [MeetingMinutesController::class, 'showByMeeting'])->name('meetings.minutes.show');
+    Route::post('/meetings/{meeting}/minutes', [MeetingMinutesController::class, 'store'])->name('meetings.minutes.store');
+    Route::get('/meeting-minutes/{minute}', [MeetingMinutesController::class, 'show'])->name('meetingMinutes.show');
+    Route::put('/meeting-minutes/{minute}', [MeetingMinutesController::class, 'update'])->name('meetingMinutes.update');
+    Route::post('/meeting-minutes/{minute}/supervisor-note', [MeetingMinutesController::class, 'addSupervisorNote'])->name('meetingMinutes.supervisorNote');
 });

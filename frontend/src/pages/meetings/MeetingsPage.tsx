@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   Clock,
   Video,
+  FileText,
   ExternalLink,
   Edit3,
   XCircle,
@@ -455,25 +456,35 @@ export default function MeetingsPage() {
                     </div>
                   </div>
 
-                  {/* Actions for Supervisor (FR-28b) */}
-                  {isSupervisor && !meeting.is_cancelled && (
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                      <button
-                        onClick={() => openEditModal(meeting)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-blue-700 hover:bg-slate-100 transition-colors"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>{t('common.edit', 'تعديل')}</span>
-                      </button>
-                      <button
-                        onClick={() => setCancellingMeeting(meeting)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors"
-                      >
-                        <XCircle className="w-3.5 h-3.5" />
-                        <span>{t('meetings.cancelAction', 'إلغاء')}</span>
-                      </button>
-                    </div>
-                  )}
+                  {/* Footer Actions: Minutes Link + Supervisor Controls (FR-28b) */}
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <Link
+                      to={`/meetings/${meeting.id}/minutes`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 hover:text-blue-800 hover:bg-blue-50 transition-colors"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>{t('meetings.minutes', 'محضر الاجتماع')}</span>
+                    </Link>
+
+                    {isSupervisor && !meeting.is_cancelled && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => openEditModal(meeting)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-blue-700 hover:bg-slate-100 transition-colors"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>{t('common.edit', 'تعديل')}</span>
+                        </button>
+                        <button
+                          onClick={() => setCancellingMeeting(meeting)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                          <span>{t('meetings.cancelAction', 'إلغاء')}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )
             })}

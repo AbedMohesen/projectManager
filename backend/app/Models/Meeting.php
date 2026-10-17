@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Model representing a project team meeting scheduled by a supervisor.
@@ -60,6 +61,11 @@ class Meeting extends Model
     public function supervisor(): BelongsTo
     {
         return $this->belongsTo(SupervisorProfile::class, 'supervisor_id');
+    }
+
+    public function minutes(): HasOne
+    {
+        return $this->hasOne(MeetingMinutes::class);
     }
 
     // ─── Scopes & Helpers ─────────────────────────────────────────────────────

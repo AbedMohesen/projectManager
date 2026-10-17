@@ -185,4 +185,9 @@ class User extends Authenticatable
     {
         return $this->university_email;
     }
+
+    public function meetingMinutes(): HasMany
+    {
+        return $this->hasMany(MeetingMinutes::class, 'author_id');
+    }
 }

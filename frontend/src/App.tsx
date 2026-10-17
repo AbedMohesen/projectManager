@@ -26,6 +26,8 @@ const NotificationsPage          = lazy(() => import('@/pages/NotificationsPage'
 const TeamConversationPage       = lazy(() => import('@/pages/TeamConversationPage'))
 const MeetingsPage               = lazy(() => import('@/pages/meetings/MeetingsPage'))
 const CreateMeetingPage          = lazy(() => import('@/pages/meetings/CreateMeetingPage'))
+const MinutesPage                = lazy(() => import('@/pages/meetings/MinutesPage'))
+const MinutesEditorPage          = lazy(() => import('@/pages/meetings/MinutesEditorPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -293,6 +295,24 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['supervisor']}>
                   <CreateMeetingPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Meeting Minutes Management (Phase 1.2.3, FR-29, FR-29a, FR-29b, FR-29c) */}
+            <Route
+              path="/meetings/:meetingId/minutes"
+              element={
+                <ProtectedRoute>
+                  <MinutesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/meetings/:meetingId/minutes/edit"
+              element={
+                <ProtectedRoute allowedRoles={['student']}>
+                  <MinutesEditorPage />
                 </ProtectedRoute>
               }
             />

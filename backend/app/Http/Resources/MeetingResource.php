@@ -48,6 +48,10 @@ class MeetingResource extends JsonResource
                     'email' => $this->supervisor->user?->email,
                 ];
             }),
+            'has_minutes' => $this->relationLoaded('minutes') ? $this->minutes !== null : null,
+            'minutes' => $this->whenLoaded('minutes', function () {
+                return $this->minutes ? new MeetingMinutesResource($this->minutes) : null;
+            }),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
