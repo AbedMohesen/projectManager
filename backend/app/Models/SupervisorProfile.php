@@ -116,4 +116,9 @@ class SupervisorProfile extends Model
     {
         return $this->hasMany(Evaluation::class, 'evaluator_id');
     }
+
+    public function meetings(): HasMany
+    {
+        return $this->hasMany(Meeting::class, 'supervisor_id');
+    }
 }

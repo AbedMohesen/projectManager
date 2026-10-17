@@ -37,20 +37,22 @@ export function AdminNav() {
     ...(!isSupervisor
       ? [{ name: t('nav.supervisors', 'دليل المشرفين'), path: '/supervisors', icon: Users }]
       : []),
-    // الطالب: روابط فريق العمل والدعوات ومحادثة الفريق (المرحلة 1.0.6 و 1.2.1)
+    // الطالب: روابط فريق العمل والدعوات ومحادثة الفريق والاجتماعات (المرحلة 1.0.6 و 1.2.1 و 1.2.2)
     ...(isStudent
       ? [
           { name: 'فريق العمل', path: '/team', icon: GraduationCap },
           { name: 'الدعوات', path: '/invitations', icon: Mail },
           { name: 'محادثة الفريق', path: '/team/conversation', icon: MessageSquare },
+          { name: 'الاجتماعات', path: '/team/meetings', icon: CalendarDays },
         ]
       : []),
-    // المشرف يصل مباشرة إلى ملفه الأكاديمي وفرق مشاريعه ومحادثات الفرق:
+    // المشرف يصل مباشرة إلى ملفه الأكاديمي وفرق مشاريعه ومحادثات الفرق والاجتماعات:
     ...(isSupervisor && user?.supervisor_profile_id
       ? [
           { name: 'ملفي الأكاديمي', path: `/supervisors/${user.supervisor_profile_id}`, icon: Award },
           { name: 'فرق المشاريع', path: '/coordinator/teams', icon: Users },
           { name: 'محادثات الفرق', path: '/team/conversation', icon: MessageSquare },
+          { name: 'الاجتماعات', path: '/team/meetings', icon: CalendarDays },
         ]
       : []),
     ...(isAdmin

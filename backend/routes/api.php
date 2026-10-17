@@ -7,6 +7,7 @@ use App\Http\Controllers\CoordinatorTeamController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\FacultyController;
+use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RegistrationController;
@@ -199,5 +200,15 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('/{id}/archive', [ConversationController::class, 'archive'])->name('archive');
         Route::get('/{id}/messages', [MessageController::class, 'index'])->name('messages.index');
         Route::post('/{id}/messages', [MessageController::class, 'store'])->name('messages.store');
+    });
+
+    // Phase 1.2.2: Meetings Scheduling & Management (FR-28, FR-28a, FR-28b, FR-28c)
+    Route::prefix('meetings')->name('meetings.')->group(function () {
+        Route::get('/', [MeetingController::class, 'index'])->name('index');
+        Route::post('/', [MeetingController::class, 'store'])->name('store');
+        Route::get('/{meeting}', [MeetingController::class, 'show'])->name('show');
+        Route::put('/{meeting}', [MeetingController::class, 'update'])->name('update');
+        Route::post('/{meeting}/cancel', [MeetingController::class, 'cancel'])->name('cancel');
+        Route::delete('/{meeting}', [MeetingController::class, 'destroy'])->name('destroy');
     });
 });

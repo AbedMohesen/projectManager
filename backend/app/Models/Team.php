@@ -171,4 +171,12 @@ class Team extends Model
     {
         return $this->hasOne(Conversation::class);
     }
+
+    /**
+     * Team meetings scheduled by supervisor (FR-28).
+     */
+    public function meetings(): HasMany
+    {
+        return $this->hasMany(Meeting::class);
+    }
 }

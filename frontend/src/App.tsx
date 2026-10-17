@@ -24,6 +24,8 @@ const EvaluationPage             = lazy(() => import('@/pages/evaluations/Evalua
 const EvaluationListPage         = lazy(() => import('@/pages/evaluations/EvaluationListPage'))
 const NotificationsPage          = lazy(() => import('@/pages/NotificationsPage'))
 const TeamConversationPage       = lazy(() => import('@/pages/TeamConversationPage'))
+const MeetingsPage               = lazy(() => import('@/pages/meetings/MeetingsPage'))
+const CreateMeetingPage          = lazy(() => import('@/pages/meetings/CreateMeetingPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -273,6 +275,24 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['student', 'supervisor']}>
                   <TeamConversationPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Meetings Scheduling & Management (Phase 1.2.2, FR-28, FR-28a, FR-28b, FR-28c) */}
+            <Route
+              path="/team/meetings"
+              element={
+                <ProtectedRoute>
+                  <MeetingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/supervisor/meetings/create"
+              element={
+                <ProtectedRoute allowedRoles={['supervisor']}>
+                  <CreateMeetingPage />
                 </ProtectedRoute>
               }
             />
