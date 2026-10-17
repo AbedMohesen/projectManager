@@ -52,18 +52,18 @@ class AcademicTermController extends Controller
             }
 
             $term = AcademicTerm::create([
-                'name'      => $validated['name'],
+                'name' => $validated['name'],
                 'starts_at' => $validated['starts_at'],
-                'ends_at'   => $validated['ends_at'],
+                'ends_at' => $validated['ends_at'],
                 'is_active' => $validated['is_active'] ?? false,
             ]);
 
             AcademicTermSetting::create([
-                'academic_term_id'         => $term->id,
-                'team_size'                => $validated['team_size'] ?? 5,
-                'registration_opens_at'    => $validated['registration_opens_at'] ?? null,
-                'registration_closes_at'   => $validated['registration_closes_at'] ?? null,
-                'team_formation_opens_at'  => $validated['team_formation_opens_at'] ?? null,
+                'academic_term_id' => $term->id,
+                'team_size' => $validated['team_size'] ?? 5,
+                'registration_opens_at' => $validated['registration_opens_at'] ?? null,
+                'registration_closes_at' => $validated['registration_closes_at'] ?? null,
+                'team_formation_opens_at' => $validated['team_formation_opens_at'] ?? null,
                 'team_formation_closes_at' => $validated['team_formation_closes_at'] ?? null,
             ]);
 
@@ -72,7 +72,7 @@ class AcademicTermController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء الفصل الدراسي وإعداداته بنجاح.',
-            'data'    => new AcademicTermResource($term),
+            'data' => new AcademicTermResource($term),
         ], 201);
     }
 
@@ -109,19 +109,19 @@ class AcademicTermController extends Controller
             }
 
             $academicTerm->update([
-                'name'      => $validated['name'],
+                'name' => $validated['name'],
                 'starts_at' => $validated['starts_at'],
-                'ends_at'   => $validated['ends_at'],
+                'ends_at' => $validated['ends_at'],
                 'is_active' => $validated['is_active'] ?? $academicTerm->is_active,
             ]);
 
             $academicTerm->settings()->updateOrCreate(
                 ['academic_term_id' => $academicTerm->id],
                 [
-                    'team_size'                => $validated['team_size'] ?? 5,
-                    'registration_opens_at'    => $validated['registration_opens_at'] ?? null,
-                    'registration_closes_at'   => $validated['registration_closes_at'] ?? null,
-                    'team_formation_opens_at'  => $validated['team_formation_opens_at'] ?? null,
+                    'team_size' => $validated['team_size'] ?? 5,
+                    'registration_opens_at' => $validated['registration_opens_at'] ?? null,
+                    'registration_closes_at' => $validated['registration_closes_at'] ?? null,
+                    'team_formation_opens_at' => $validated['team_formation_opens_at'] ?? null,
                     'team_formation_closes_at' => $validated['team_formation_closes_at'] ?? null,
                 ]
             );
@@ -131,7 +131,7 @@ class AcademicTermController extends Controller
 
         return response()->json([
             'message' => 'تم تحديث الفصل الدراسي وإعداداته بنجاح.',
-            'data'    => new AcademicTermResource($term),
+            'data' => new AcademicTermResource($term),
         ]);
     }
 
@@ -173,7 +173,7 @@ class AcademicTermController extends Controller
 
         return response()->json([
             'message' => 'تم تفعيل الفصل الدراسي بنجاح.',
-            'data'    => new AcademicTermResource($academicTerm->load('settings')),
+            'data' => new AcademicTermResource($academicTerm->load('settings')),
         ]);
     }
 }

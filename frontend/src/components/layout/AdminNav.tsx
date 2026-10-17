@@ -13,6 +13,7 @@ import {
   FileText,
   UserX,
   Layers,
+  MessageSquare,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useAuth } from '@/hooks/useAuth'
@@ -36,18 +37,20 @@ export function AdminNav() {
     ...(!isSupervisor
       ? [{ name: t('nav.supervisors', 'دليل المشرفين'), path: '/supervisors', icon: Users }]
       : []),
-    // الطالب: روابط فريق العمل والدعوات (المرحلة 1.0.6)
+    // الطالب: روابط فريق العمل والدعوات ومحادثة الفريق (المرحلة 1.0.6 و 1.2.1)
     ...(isStudent
       ? [
           { name: 'فريق العمل', path: '/team', icon: GraduationCap },
           { name: 'الدعوات', path: '/invitations', icon: Mail },
+          { name: 'محادثة الفريق', path: '/team/conversation', icon: MessageSquare },
         ]
       : []),
-    // المشرف يصل مباشرة إلى ملفه الأكاديمي وفرق مشاريعه:
+    // المشرف يصل مباشرة إلى ملفه الأكاديمي وفرق مشاريعه ومحادثات الفرق:
     ...(isSupervisor && user?.supervisor_profile_id
       ? [
           { name: 'ملفي الأكاديمي', path: `/supervisors/${user.supervisor_profile_id}`, icon: Award },
           { name: 'فرق المشاريع', path: '/coordinator/teams', icon: Users },
+          { name: 'محادثات الفرق', path: '/team/conversation', icon: MessageSquare },
         ]
       : []),
     ...(isAdmin

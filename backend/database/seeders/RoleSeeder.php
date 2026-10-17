@@ -18,23 +18,23 @@ class RoleSeeder extends Seeder
     {
         $roles = [
             [
-                'name'         => UserRoleScope::Student->value,
+                'name' => UserRoleScope::Student->value,
                 'display_name' => 'طالب',
             ],
             [
-                'name'         => UserRoleScope::TeamLeader->value,
+                'name' => UserRoleScope::TeamLeader->value,
                 'display_name' => 'قائد فريق',
             ],
             [
-                'name'         => UserRoleScope::Supervisor->value,
+                'name' => UserRoleScope::Supervisor->value,
                 'display_name' => 'مشرف أكاديمي',
             ],
             [
-                'name'         => UserRoleScope::Coordinator->value,
+                'name' => UserRoleScope::Coordinator->value,
                 'display_name' => 'منسق الكلية',
             ],
             [
-                'name'         => UserRoleScope::Admin->value,
+                'name' => UserRoleScope::Admin->value,
                 'display_name' => 'مسؤول النظام',
             ],
         ];

@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Enums\TeamStatus;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Team model representing student graduation project teams.
@@ -21,8 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $status
  * @property string|null $locked_at
  * @property string|null $closed_at
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 class Team extends Model
 {
@@ -40,8 +42,8 @@ class Team extends Model
     ];
 
     protected $casts = [
-        'locked_at'       => 'datetime',
-        'closed_at'       => 'datetime',
+        'locked_at' => 'datetime',
+        'closed_at' => 'datetime',
         'team_size_limit' => 'integer',
     ];
 
@@ -160,5 +162,13 @@ class Team extends Model
     public function evaluations(): HasMany
     {
         return $this->hasMany(Evaluation::class);
+    }
+
+    /**
+     * Dedicated team conversation channel (FR-27, one-to-one).
+     */
+    public function conversation(): HasOne
+    {
+        return $this->hasOne(Conversation::class);
     }
 }

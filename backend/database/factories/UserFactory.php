@@ -18,18 +18,18 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'role_id'          => Role::factory(),
-            'faculty_id'       => 1, // Placeholder until FacultyFactory exists in 1.0.3
-            'department_id'    => null,
-            'university_id'    => strtoupper(Str::random(3)) . $this->faker->numerify('######'),
+            'role_id' => Role::factory(),
+            'faculty_id' => 1, // Placeholder until FacultyFactory exists in 1.0.3
+            'department_id' => null,
+            'university_id' => strtoupper(Str::random(3)).$this->faker->numerify('######'),
             'university_email' => $this->faker->unique()->safeEmail(),
-            'name'             => $this->faker->name(),
-            'password'         => bcrypt('password'),
-            'status'           => UserStatus::Active->value,
-            'email_verified_at'=> now(),
-            'last_login_at'    => null,
+            'name' => $this->faker->name(),
+            'password' => bcrypt('password'),
+            'status' => UserStatus::Active->value,
+            'email_verified_at' => now(),
+            'last_login_at' => null,
             'last_activity_at' => null,
-            'remember_token'   => Str::random(10),
+            'remember_token' => Str::random(10),
         ];
     }
 

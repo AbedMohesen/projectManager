@@ -61,7 +61,7 @@ class CoordinatorTeamController extends Controller
 
             return response()->json([
                 'message' => 'تم فك قفل الفريق بنجاح كإجراء استثنائي.',
-                'data'    => $team,
+                'data' => $team,
             ]);
         } catch (InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -87,7 +87,7 @@ class CoordinatorTeamController extends Controller
 
             return response()->json([
                 'message' => "تم قفل {$result['locked_count']} فرق بنجاح للمشرف المحدد.",
-                'data'    => $result,
+                'data' => $result,
             ]);
         } catch (InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -103,7 +103,7 @@ class CoordinatorTeamController extends Controller
 
         $validated = $request->validate([
             'new_supervisor_id' => 'required|integer|exists:supervisor_profiles,id',
-            'reason'            => 'nullable|string|max:500',
+            'reason' => 'nullable|string|max:500',
         ]);
 
         try {
@@ -116,7 +116,7 @@ class CoordinatorTeamController extends Controller
 
             return response()->json([
                 'message' => 'تم نقل الفريق للمشرف الجديد بنجاح مع تحديث سجلات الأعضاء.',
-                'data'    => $team,
+                'data' => $team,
             ]);
         } catch (InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -159,7 +159,7 @@ class CoordinatorTeamController extends Controller
 
             return response()->json([
                 'message' => 'تمت الموافقة على قفل الفريق الناقص بنجاح.',
-                'data'    => $team,
+                'data' => $team,
             ]);
         } catch (InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -186,7 +186,7 @@ class CoordinatorTeamController extends Controller
 
             return response()->json([
                 'message' => 'تم رفض طلب القفل الناقص. يبقى الطلاب معلّقين بدون توزيع تلقائي وفق قاعدة BR-11.',
-                'data'    => $incompleteRequest,
+                'data' => $incompleteRequest,
             ]);
         } catch (InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -229,7 +229,7 @@ class CoordinatorTeamController extends Controller
 
             return response()->json([
                 'message' => 'تم تعيين الطالب للفريق بنجاح يدوياً وفق قاعدة BR-01.',
-                'data'    => $member,
+                'data' => $member,
             ]);
         } catch (DifferentSupervisorException|TeamFullException|AlreadyInTeamException|TeamLockedException|InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);

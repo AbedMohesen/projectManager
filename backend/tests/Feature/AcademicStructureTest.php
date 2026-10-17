@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\UserRoleScope;
 use App\Models\AcademicTerm;
-use App\Models\Department;
 use App\Models\Faculty;
 use App\Models\Role;
 use App\Models\User;
@@ -18,6 +17,7 @@ class AcademicStructureTest extends TestCase
     use RefreshDatabase;
 
     private User $adminUser;
+
     private User $studentUser;
 
     protected function setUp(): void
@@ -27,18 +27,18 @@ class AcademicStructureTest extends TestCase
         $this->seed(RoleSeeder::class);
         $this->seed(AcademicStructureSeeder::class);
 
-        $adminRole   = Role::where('name', UserRoleScope::Admin->value)->first();
+        $adminRole = Role::where('name', UserRoleScope::Admin->value)->first();
         $studentRole = Role::where('name', UserRoleScope::Student->value)->first();
 
         $this->adminUser = User::factory()->active()->create([
-            'role_id'          => $adminRole->id,
-            'faculty_id'       => 1,
+            'role_id' => $adminRole->id,
+            'faculty_id' => 1,
             'university_email' => 'admin_test@iugaza.edu.ps',
         ]);
 
         $this->studentUser = User::factory()->active()->create([
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => 1,
+            'role_id' => $studentRole->id,
+            'faculty_id' => 1,
             'university_email' => 'student_test@iugaza.edu.ps',
         ]);
     }
@@ -65,8 +65,8 @@ class AcademicStructureTest extends TestCase
 
         $response = $this->withToken($token)
             ->postJson('/api/v1/faculties', [
-                'name'      => 'كلية الهندسة',
-                'code'      => 'ENG',
+                'name' => 'كلية الهندسة',
+                'code' => 'ENG',
                 'is_active' => true,
             ]);
 
@@ -84,8 +84,8 @@ class AcademicStructureTest extends TestCase
 
         $response = $this->withToken($token)
             ->postJson('/api/v1/faculties', [
-                'name'      => 'كلية العلوم',
-                'code'      => 'SCI',
+                'name' => 'كلية العلوم',
+                'code' => 'SCI',
                 'is_active' => true,
             ]);
 
@@ -99,8 +99,8 @@ class AcademicStructureTest extends TestCase
 
         $response = $this->withToken($token)
             ->postJson('/api/v1/faculties', [
-                'name'      => 'كلية تكنولوجيا المعلومات مكررة',
-                'code'      => 'IT', // Already seeded in AcademicStructureSeeder
+                'name' => 'كلية تكنولوجيا المعلومات مكررة',
+                'code' => 'IT', // Already seeded in AcademicStructureSeeder
                 'is_active' => true,
             ]);
 
@@ -112,12 +112,12 @@ class AcademicStructureTest extends TestCase
     public function admin_can_update_a_faculty(): void
     {
         $faculty = Faculty::first();
-        $token   = $this->adminUser->createToken('test')->plainTextToken;
+        $token = $this->adminUser->createToken('test')->plainTextToken;
 
         $response = $this->withToken($token)
             ->putJson("/api/v1/faculties/{$faculty->id}", [
-                'name'      => 'كلية تكنولوجيا المعلومات المحدثة',
-                'code'      => $faculty->code,
+                'name' => 'كلية تكنولوجيا المعلومات المحدثة',
+                'code' => $faculty->code,
                 'is_active' => true,
             ]);
 
@@ -146,14 +146,14 @@ class AcademicStructureTest extends TestCase
     public function admin_can_create_a_department(): void
     {
         $faculty = Faculty::first();
-        $token   = $this->adminUser->createToken('test')->plainTextToken;
+        $token = $this->adminUser->createToken('test')->plainTextToken;
 
         $response = $this->withToken($token)
             ->postJson('/api/v1/departments', [
                 'faculty_id' => $faculty->id,
-                'name'       => 'قسم علوم الحاسوب',
-                'code'       => 'CS',
-                'is_active'  => true,
+                'name' => 'قسم علوم الحاسوب',
+                'code' => 'CS',
+                'is_active' => true,
             ]);
 
         $response->assertStatus(201)
@@ -166,15 +166,15 @@ class AcademicStructureTest extends TestCase
     public function department_code_must_be_unique_within_the_same_faculty(): void
     {
         $faculty = Faculty::first();
-        $token   = $this->adminUser->createToken('test')->plainTextToken;
+        $token = $this->adminUser->createToken('test')->plainTextToken;
 
         // 'CSE' is already seeded for this faculty
         $response = $this->withToken($token)
             ->postJson('/api/v1/departments', [
                 'faculty_id' => $faculty->id,
-                'name'       => 'قسم مكرر',
-                'code'       => 'CSE',
-                'is_active'  => true,
+                'name' => 'قسم مكرر',
+                'code' => 'CSE',
+                'is_active' => true,
             ]);
 
         $response->assertStatus(422)
@@ -203,9 +203,9 @@ class AcademicStructureTest extends TestCase
 
         $response = $this->withToken($token)
             ->postJson('/api/v1/academic-terms', [
-                'name'      => 'الفصل الدراسي الثاني 2026/2027',
+                'name' => 'الفصل الدراسي الثاني 2026/2027',
                 'starts_at' => '2027-02-01',
-                'ends_at'   => '2027-06-30',
+                'ends_at' => '2027-06-30',
                 'is_active' => true,
                 'team_size' => 4,
             ]);

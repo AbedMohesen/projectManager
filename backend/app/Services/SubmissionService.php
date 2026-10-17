@@ -68,8 +68,11 @@ class SubmissionService
      * Maximum sizes in bytes by category (FR-21).
      */
     protected const MAX_SIZE_DOCS = 52428800;      // 50 MB
+
     protected const MAX_SIZE_ARCHIVES = 524288000;  // 500 MB
+
     protected const MAX_SIZE_VIDEOS = 1073741824;  // 1 GB
+
     protected const MAX_SIZE_IMAGES = 52428800;    // 50 MB
 
     /**
@@ -138,7 +141,7 @@ class SubmissionService
         }
 
         // Check for DOS/Windows PE executable signature "MZ"
-        if (str_starts_with($headerBytes, "MZ")) {
+        if (str_starts_with($headerBytes, 'MZ')) {
             throw ValidationException::withMessages([
                 'file' => ['تم كشف بصمة ملف تنفيذي (MZ header) - التسليم مرفوض (FR-21د).'],
             ]);
@@ -152,7 +155,7 @@ class SubmissionService
         }
 
         // Check for Shell script header "#!"
-        if (str_starts_with($headerBytes, "#!")) {
+        if (str_starts_with($headerBytes, '#!')) {
             throw ValidationException::withMessages([
                 'file' => ['تم كشف سكربت أوامر تنفيذي - التسليم مرفوض (FR-21د).'],
             ]);
@@ -218,26 +221,26 @@ class SubmissionService
             // 6. Create or update Submission master record
             if (! $submission) {
                 $submission = Submission::create([
-                    'stage_id'     => $stageId,
-                    'team_id'      => $team->id,
+                    'stage_id' => $stageId,
+                    'team_id' => $team->id,
                     'submitted_by' => $user->id,
-                    'status'       => SubmissionStatus::Submitted,
+                    'status' => SubmissionStatus::Submitted,
                     'submitted_at' => now(),
-                    'is_late'      => $isLate,
+                    'is_late' => $isLate,
                     'text_content' => $textContent ?: null,
                     'external_url' => $externalUrl ?: null,
                 ]);
 
                 AuditLog::create([
-                    'actor_id'    => $user->id,
-                    'action'      => 'submission_created',
+                    'actor_id' => $user->id,
+                    'action' => 'submission_created',
                     'entity_type' => 'Submission',
-                    'entity_id'   => (string) $submission->id,
-                    'old_value'   => null,
-                    'new_value'   => [
-                        'stage_id'     => $stageId,
-                        'team_id'      => $team->id,
-                        'is_late'      => $isLate,
+                    'entity_id' => (string) $submission->id,
+                    'old_value' => null,
+                    'new_value' => [
+                        'stage_id' => $stageId,
+                        'team_id' => $team->id,
+                        'is_late' => $isLate,
                         'submitted_at' => now()->toIso8601String(),
                     ],
                 ]);
@@ -245,22 +248,22 @@ class SubmissionService
                 $oldStatus = $submission->status->value;
                 $submission->update([
                     'submitted_by' => $user->id,
-                    'status'       => SubmissionStatus::Submitted,
+                    'status' => SubmissionStatus::Submitted,
                     'submitted_at' => now(),
-                    'is_late'      => $isLate,
+                    'is_late' => $isLate,
                     'text_content' => $textContent ?: null,
                     'external_url' => $externalUrl ?: null,
                 ]);
 
                 AuditLog::create([
-                    'actor_id'    => $user->id,
-                    'action'      => 'submission_updated',
+                    'actor_id' => $user->id,
+                    'action' => 'submission_updated',
                     'entity_type' => 'Submission',
-                    'entity_id'   => (string) $submission->id,
-                    'old_value'   => ['status' => $oldStatus],
-                    'new_value'   => [
-                        'status'       => SubmissionStatus::Submitted->value,
-                        'is_late'      => $isLate,
+                    'entity_id' => (string) $submission->id,
+                    'old_value' => ['status' => $oldStatus],
+                    'new_value' => [
+                        'status' => SubmissionStatus::Submitted->value,
+                        'is_late' => $isLate,
                         'submitted_at' => now()->toIso8601String(),
                     ],
                 ]);
@@ -278,18 +281,18 @@ class SubmissionService
 
             foreach ($openRequests as $req) {
                 $req->update([
-                    'status'      => RevisionRequestStatus::Resolved,
+                    'status' => RevisionRequestStatus::Resolved,
                     'resolved_at' => now(),
                 ]);
 
                 AuditLog::create([
-                    'actor_id'    => $user->id,
-                    'action'      => 'revision_request_resolved',
+                    'actor_id' => $user->id,
+                    'action' => 'revision_request_resolved',
                     'entity_type' => 'SubmissionRevisionRequest',
-                    'entity_id'   => (string) $req->id,
-                    'old_value'   => ['status' => 'open'],
-                    'new_value'   => [
-                        'status'      => 'resolved',
+                    'entity_id' => (string) $req->id,
+                    'old_value' => ['status' => 'open'],
+                    'new_value' => [
+                        'status' => 'resolved',
                         'resolved_at' => now()->toIso8601String(),
                     ],
                 ]);
@@ -333,34 +336,34 @@ class SubmissionService
         if ($existingVersions->isEmpty()) {
             // Version 1: Original
             return SubmissionVersion::create([
-                'submission_id'     => $submission->id,
-                'version_number'    => 1,
-                'kind'              => SubmissionVersionKind::Original,
-                'storage_disk'      => $disk,
-                'storage_key'       => $storedPath,
+                'submission_id' => $submission->id,
+                'version_number' => 1,
+                'kind' => SubmissionVersionKind::Original,
+                'storage_disk' => $disk,
+                'storage_key' => $storedPath,
                 'original_filename' => $originalFilename,
-                'mime_type'         => $mimeType,
-                'size_bytes'        => $sizeBytes,
-                'sha256'            => $sha256,
-                'created_by'        => $user->id,
-                'created_at'        => now(),
+                'mime_type' => $mimeType,
+                'size_bytes' => $sizeBytes,
+                'sha256' => $sha256,
+                'created_by' => $user->id,
+                'created_at' => now(),
             ]);
         }
 
         if ($existingVersions->count() === 1) {
             // Version 2: Latest (Original is preserved)
             return SubmissionVersion::create([
-                'submission_id'     => $submission->id,
-                'version_number'    => 2,
-                'kind'              => SubmissionVersionKind::Latest,
-                'storage_disk'      => $disk,
-                'storage_key'       => $storedPath,
+                'submission_id' => $submission->id,
+                'version_number' => 2,
+                'kind' => SubmissionVersionKind::Latest,
+                'storage_disk' => $disk,
+                'storage_key' => $storedPath,
                 'original_filename' => $originalFilename,
-                'mime_type'         => $mimeType,
-                'size_bytes'        => $sizeBytes,
-                'sha256'            => $sha256,
-                'created_by'        => $user->id,
-                'created_at'        => now(),
+                'mime_type' => $mimeType,
+                'size_bytes' => $sizeBytes,
+                'sha256' => $sha256,
+                'created_by' => $user->id,
+                'created_at' => now(),
             ]);
         }
 
@@ -377,33 +380,33 @@ class SubmissionService
         $oldLatestFilename = $oldLatest->original_filename;
 
         AuditLog::create([
-            'actor_id'    => $user->id,
-            'action'      => 'submission_version_replaced',
+            'actor_id' => $user->id,
+            'action' => 'submission_version_replaced',
             'entity_type' => 'SubmissionVersion',
-            'entity_id'   => (string) $oldLatestId,
-            'old_value'   => [
-                'storage_disk'      => $oldLatestDisk,
-                'storage_key'       => $oldLatestKey,
+            'entity_id' => (string) $oldLatestId,
+            'old_value' => [
+                'storage_disk' => $oldLatestDisk,
+                'storage_key' => $oldLatestKey,
                 'original_filename' => $oldLatestFilename,
-                'size_bytes'        => $oldLatest->size_bytes,
-                'mime_type'         => $oldLatest->mime_type,
+                'size_bytes' => $oldLatest->size_bytes,
+                'mime_type' => $oldLatest->mime_type,
             ],
-            'new_value'   => [
+            'new_value' => [
                 'replaced_by_filename' => $originalFilename,
-                'size_bytes'           => $sizeBytes,
+                'size_bytes' => $sizeBytes,
             ],
         ]);
 
         $oldLatest->update([
-            'kind'              => SubmissionVersionKind::Latest,
-            'storage_disk'      => $disk,
-            'storage_key'       => $storedPath,
+            'kind' => SubmissionVersionKind::Latest,
+            'storage_disk' => $disk,
+            'storage_key' => $storedPath,
             'original_filename' => $originalFilename,
-            'mime_type'         => $mimeType,
-            'size_bytes'        => $sizeBytes,
-            'sha256'            => $sha256,
-            'created_by'        => $user->id,
-            'created_at'        => now(),
+            'mime_type' => $mimeType,
+            'size_bytes' => $sizeBytes,
+            'sha256' => $sha256,
+            'created_by' => $user->id,
+            'created_at' => now(),
         ]);
 
         // Dispatch async S3 deletion via Redis Queue (FR-22a)
@@ -456,7 +459,7 @@ class SubmissionService
         }
 
         $uuid = Str::uuid()->toString();
-        $safeFilename = Str::slug(pathinfo($filename, PATHINFO_FILENAME)) . '.' . $extension;
+        $safeFilename = Str::slug(pathinfo($filename, PATHINFO_FILENAME)).'.'.$extension;
         $storageKey = "submissions/{$team->id}/{$stageId}/{$uuid}_{$safeFilename}";
         $disk = config('filesystems.default', 'public');
 
@@ -466,8 +469,8 @@ class SubmissionService
                 $client = Storage::disk('s3')->getClient();
                 $expiry = now()->addMinutes(30);
                 $command = $client->getCommand('PutObject', [
-                    'Bucket'      => config('filesystems.disks.s3.bucket'),
-                    'Key'         => $storageKey,
+                    'Bucket' => config('filesystems.disks.s3.bucket'),
+                    'Key' => $storageKey,
                     'ContentType' => $mimeType,
                 ]);
                 $presignedRequest = $client->createPresignedRequest($command, $expiry);
@@ -479,9 +482,9 @@ class SubmissionService
 
         return [
             'storage_disk' => $disk,
-            'storage_key'  => $storageKey,
-            'upload_url'   => $uploadUrl,
-            'expires_in'   => 1800, // 30 minutes
+            'storage_key' => $storageKey,
+            'upload_url' => $uploadUrl,
+            'expires_in' => 1800, // 30 minutes
         ];
     }
 
@@ -520,11 +523,11 @@ class SubmissionService
         }
 
         return [
-            'version'           => $version,
-            'download_url'      => $downloadUrl,
+            'version' => $version,
+            'download_url' => $downloadUrl,
             'original_filename' => $version->original_filename,
-            'mime_type'         => $version->mime_type,
-            'size_bytes'        => $version->size_bytes,
+            'mime_type' => $version->mime_type,
+            'size_bytes' => $version->size_bytes,
         ];
     }
 
@@ -594,9 +597,9 @@ class SubmissionService
             // Create revision request record
             $revisionRequest = SubmissionRevisionRequest::create([
                 'submission_id' => $submission->id,
-                'requested_by'  => $supervisor->id,
-                'notes'         => $notes,
-                'status'        => RevisionRequestStatus::Open,
+                'requested_by' => $supervisor->id,
+                'notes' => $notes,
+                'status' => RevisionRequestStatus::Open,
             ]);
 
             // Update submission status to revision_requested
@@ -606,14 +609,14 @@ class SubmissionService
             ]);
 
             AuditLog::create([
-                'actor_id'    => $supervisor->id,
-                'action'      => 'revision_requested',
+                'actor_id' => $supervisor->id,
+                'action' => 'revision_requested',
                 'entity_type' => 'SubmissionRevisionRequest',
-                'entity_id'   => (string) $revisionRequest->id,
-                'old_value'   => ['submission_status' => $oldStatus],
-                'new_value'   => [
-                    'submission_id'     => $submission->id,
-                    'notes'             => $notes,
+                'entity_id' => (string) $revisionRequest->id,
+                'old_value' => ['submission_status' => $oldStatus],
+                'new_value' => [
+                    'submission_id' => $submission->id,
+                    'notes' => $notes,
                     'submission_status' => SubmissionStatus::RevisionRequested->value,
                 ],
             ]);
@@ -622,12 +625,12 @@ class SubmissionService
             $team->loadMissing('activeMembers');
             if ($team && $team->activeMembers) {
                 foreach ($team->activeMembers as $member) {
-                    app(\App\Services\NotificationService::class)->send(
+                    app(NotificationService::class)->send(
                         $member->student_id,
                         'notifications.revision_requested',
                         [
                             'stage_title' => $submission->stage->title,
-                            'notes'       => $notes,
+                            'notes' => $notes,
                         ]
                     );
                 }
@@ -679,12 +682,12 @@ class SubmissionService
             }
 
             AuditLog::create([
-                'actor_id'    => $user->id,
-                'action'      => 'revision_request_cancelled',
+                'actor_id' => $user->id,
+                'action' => 'revision_request_cancelled',
                 'entity_type' => 'SubmissionRevisionRequest',
-                'entity_id'   => (string) $revisionRequest->id,
-                'old_value'   => ['status' => 'open'],
-                'new_value'   => [
+                'entity_id' => (string) $revisionRequest->id,
+                'old_value' => ['status' => 'open'],
+                'new_value' => [
                     'status' => 'cancelled',
                     'reason' => $reason,
                 ],

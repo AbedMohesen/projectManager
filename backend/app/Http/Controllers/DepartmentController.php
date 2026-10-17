@@ -50,7 +50,7 @@ class DepartmentController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء القسم بنجاح.',
-            'data'    => new DepartmentResource($department),
+            'data' => new DepartmentResource($department),
         ], 201);
     }
 
@@ -82,7 +82,7 @@ class DepartmentController extends Controller
 
         return response()->json([
             'message' => 'تم تعديل بيانات القسم بنجاح.',
-            'data'    => new DepartmentResource($department),
+            'data' => new DepartmentResource($department),
         ]);
     }
 

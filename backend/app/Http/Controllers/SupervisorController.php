@@ -68,7 +68,7 @@ class SupervisorController extends Controller
         $supervisor->load(['user.department', 'user.faculty', 'tags']);
 
         return response()->json([
-            'data'    => new SupervisorProfileResource($supervisor),
+            'data' => new SupervisorProfileResource($supervisor),
             'message' => 'تم استرجاع بيانات المشرف بنجاح.',
         ]);
     }
@@ -85,7 +85,7 @@ class SupervisorController extends Controller
         $profile = $service->createProfile($request->validated(), $request->user());
 
         return response()->json([
-            'data'    => new SupervisorProfileResource($profile),
+            'data' => new SupervisorProfileResource($profile),
             'message' => 'تم إنشاء ملف المشرف بنجاح.',
         ], 201);
     }
@@ -111,7 +111,7 @@ class SupervisorController extends Controller
         $profile = $service->updateProfile($supervisor, $data, $request->user());
 
         return response()->json([
-            'data'    => new SupervisorProfileResource($profile),
+            'data' => new SupervisorProfileResource($profile),
             'message' => 'تم تحديث ملف المشرف بنجاح.',
         ]);
     }
@@ -131,7 +131,7 @@ class SupervisorController extends Controller
         $profile = $service->updateCapacity($supervisor, (int) $request->validated('capacity'), $request->user());
 
         return response()->json([
-            'data'    => new SupervisorProfileResource($profile),
+            'data' => new SupervisorProfileResource($profile),
             'message' => 'تم تحديث سعة المشرف بنجاح وتسجيل العملية في السجل.',
         ]);
     }
@@ -173,7 +173,7 @@ class SupervisorController extends Controller
         $this->authorize('manageTags', $supervisor);
 
         $validated = $request->validate([
-            'name'   => ['nullable', 'string', 'max:100'],
+            'name' => ['nullable', 'string', 'max:100'],
             'tag_id' => ['nullable', 'integer', 'exists:tags,id'],
         ]);
 
@@ -185,7 +185,7 @@ class SupervisorController extends Controller
         $tag = $service->addTag($supervisor, $tagInput);
 
         return response()->json([
-            'data'    => new TagResource($tag),
+            'data' => new TagResource($tag),
             'message' => 'تم ربط الوسم بملف المشرف بنجاح.',
         ], 201);
     }

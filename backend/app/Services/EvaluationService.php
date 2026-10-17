@@ -28,7 +28,7 @@ class EvaluationService
 
         $stage = Stage::with('team')->findOrFail($stageId);
 
-        if (!$stage->team) {
+        if (! $stage->team) {
             throw new NotFoundHttpException('لا يوجد فريق مرتبط بهذه المرحلة.');
         }
 
@@ -37,14 +37,14 @@ class EvaluationService
         }
 
         // 2. Validate score vs evaluation_type (FR-25, US-078, US-079, US-098)
-        $evalType = $stage->evaluation_type instanceof EvaluationType 
-            ? $stage->evaluation_type->value 
+        $evalType = $stage->evaluation_type instanceof EvaluationType
+            ? $stage->evaluation_type->value
             : (string) $stage->evaluation_type;
 
         $scoreNumeric = array_key_exists('score_numeric', $data) ? $data['score_numeric'] : null;
-        $passFail     = array_key_exists('pass_fail', $data) ? $data['pass_fail'] : null;
-        $comments     = array_key_exists('comments', $data) ? $data['comments'] : null;
-        $rawStatus    = $data['status'] ?? EvaluationStatus::Approved->value;
+        $passFail = array_key_exists('pass_fail', $data) ? $data['pass_fail'] : null;
+        $comments = array_key_exists('comments', $data) ? $data['comments'] : null;
+        $rawStatus = $data['status'] ?? EvaluationStatus::Approved->value;
 
         if ($rawStatus instanceof EvaluationStatus) {
             $status = $rawStatus;
@@ -84,7 +84,7 @@ class EvaluationService
             }
 
             if ($scoreNumeric !== null) {
-                if (!is_numeric($scoreNumeric) || $scoreNumeric < 0 || $scoreNumeric > 100) {
+                if (! is_numeric($scoreNumeric) || $scoreNumeric < 0 || $scoreNumeric > 100) {
                     throw ValidationException::withMessages([
                         'score_numeric' => ['درجة التقييم يجب أن تكون بين 0 و 100 حصراً (FR-25).'],
                     ]);
@@ -98,7 +98,7 @@ class EvaluationService
             ->where('team_id', $stage->team_id)
             ->first();
 
-        $isNew = !$existing;
+        $isNew = ! $existing;
         $oldValues = $existing ? $existing->toArray() : null;
 
         $approvedAt = null;
@@ -111,15 +111,15 @@ class EvaluationService
         $evaluation = Evaluation::updateOrCreate(
             [
                 'stage_id' => $stage->id,
-                'team_id'  => $stage->team_id,
+                'team_id' => $stage->team_id,
             ],
             [
-                'evaluator_id'  => $user->supervisorProfile->id,
-                'status'        => $status->value,
+                'evaluator_id' => $user->supervisorProfile->id,
+                'status' => $status->value,
                 'score_numeric' => $scoreNumeric,
-                'pass_fail'     => $passFail,
-                'comments'      => $comments,
-                'approved_at'   => $approvedAt ?? ($existing?->approved_at),
+                'pass_fail' => $passFail,
+                'comments' => $comments,
+                'approved_at' => $approvedAt ?? ($existing?->approved_at),
             ]
         );
 
@@ -152,7 +152,7 @@ class EvaluationService
         $oldValues = $evaluation->toArray();
 
         $evaluation->update([
-            'status'      => EvaluationStatus::Approved->value,
+            'status' => EvaluationStatus::Approved->value,
             'approved_at' => now(),
         ]);
 
@@ -168,12 +168,12 @@ class EvaluationService
         $evaluation->loadMissing(['team.activeMembers', 'stage']);
         if ($evaluation->team && $evaluation->team->activeMembers) {
             foreach ($evaluation->team->activeMembers as $member) {
-                app(\App\Services\NotificationService::class)->send(
+                app(NotificationService::class)->send(
                     $member->student_id,
                     'notifications.evaluation_approved',
                     [
                         'stage_title' => $evaluation->stage->title,
-                        'team_name'   => $evaluation->team->name ?? ('فريق #' . $evaluation->team->id),
+                        'team_name' => $evaluation->team->name ?? ('فريق #'.$evaluation->team->id),
                     ]
                 );
             }
@@ -190,7 +190,7 @@ class EvaluationService
         $stage = Stage::with('team.members')->findOrFail($stageId);
         $team = $stage->team;
 
-        if (!$team) {
+        if (! $team) {
             return null;
         }
 
@@ -199,7 +199,7 @@ class EvaluationService
             ->where('team_id', $team->id)
             ->first();
 
-        if (!$evaluation) {
+        if (! $evaluation) {
             return null;
         }
 
@@ -209,13 +209,13 @@ class EvaluationService
         $isCoordinator = $user->hasRole(UserRoleScope::Coordinator);
         $isAdmin = $user->hasRole(UserRoleScope::Admin);
 
-        if (!$isMember && !$isSupervisor && !$isCoordinator && !$isAdmin) {
+        if (! $isMember && ! $isSupervisor && ! $isCoordinator && ! $isAdmin) {
             throw new AccessDeniedHttpException('ليس لديك صلاحية للاطلاع على تقييم هذه المرحلة.');
         }
 
         // FR-26: Team members ONLY see evaluation once approved!
-        if ($isMember && !$isSupervisor && !$isCoordinator && !$isAdmin) {
-            if (!$evaluation->isApproved()) {
+        if ($isMember && ! $isSupervisor && ! $isCoordinator && ! $isAdmin) {
+            if (! $evaluation->isApproved()) {
                 return null;
             }
         }
@@ -237,7 +237,7 @@ class EvaluationService
         $isCoordinator = $user->hasRole(UserRoleScope::Coordinator);
         $isAdmin = $user->hasRole(UserRoleScope::Admin);
 
-        if (!$isMember && !$isSupervisor && !$isCoordinator && !$isAdmin) {
+        if (! $isMember && ! $isSupervisor && ! $isCoordinator && ! $isAdmin) {
             throw new AccessDeniedHttpException('ليس لديك صلاحية للاطلاع على تقييمات هذا الفريق.');
         }
 
@@ -245,7 +245,7 @@ class EvaluationService
             ->where('team_id', $teamId);
 
         // FR-26: Students only see approved evaluations
-        if ($isMember && !$isSupervisor && !$isCoordinator && !$isAdmin) {
+        if ($isMember && ! $isSupervisor && ! $isCoordinator && ! $isAdmin) {
             $query->approved();
         }
 
@@ -269,7 +269,7 @@ class EvaluationService
             throw new AccessDeniedHttpException('لا يُسمح بتقييم الأقران أو تقييم الطلاب للمراحل (FR-25ب, US-098).');
         }
 
-        if (!$user->hasRole(UserRoleScope::Supervisor) || !$user->supervisorProfile) {
+        if (! $user->hasRole(UserRoleScope::Supervisor) || ! $user->supervisorProfile) {
             throw new AccessDeniedHttpException('المستخدم ليس مشرفاً أكاديمياً مسجلاً.');
         }
     }

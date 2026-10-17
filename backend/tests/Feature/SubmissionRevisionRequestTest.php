@@ -31,14 +31,23 @@ class SubmissionRevisionRequestTest extends TestCase
     use RefreshDatabase;
 
     protected User $student;
+
     protected User $otherStudent;
+
     protected User $supervisorUser;
+
     protected SupervisorProfile $supervisorProfile;
+
     protected User $otherSupervisorUser;
+
     protected SupervisorProfile $otherSupervisorProfile;
+
     protected User $coordinator;
+
     protected Team $team;
+
     protected Stage $stage;
+
     protected Submission $submission;
 
     protected function setUp(): void
@@ -55,102 +64,102 @@ class SubmissionRevisionRequestTest extends TestCase
         $department = Department::create(['faculty_id' => $faculty->id, 'name' => 'هندسة البرمجيات', 'code' => 'SE', 'is_active' => true]);
         $term = AcademicTerm::create([
             'faculty_id' => $faculty->id,
-            'name'       => 'خريف 2026',
-            'code'       => 'FALL2026',
-            'starts_at'  => Carbon::now()->subMonth(),
-            'ends_at'    => Carbon::now()->addMonths(4),
-            'is_active'  => true,
+            'name' => 'خريف 2026',
+            'code' => 'FALL2026',
+            'starts_at' => Carbon::now()->subMonth(),
+            'ends_at' => Carbon::now()->addMonths(4),
+            'is_active' => true,
         ]);
 
         $this->coordinator = User::factory()->create([
-            'role_id'       => $coordRole->id,
-            'faculty_id'    => $faculty->id,
+            'role_id' => $coordRole->id,
+            'faculty_id' => $faculty->id,
             'department_id' => $department->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
 
         $this->supervisorUser = User::factory()->create([
-            'role_id'       => $supervisorRole->id,
-            'faculty_id'    => $faculty->id,
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $faculty->id,
             'department_id' => $department->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
         $this->supervisorProfile = SupervisorProfile::create([
-            'user_id'                    => $this->supervisorUser->id,
-            'capacity'                   => 5,
+            'user_id' => $this->supervisorUser->id,
+            'capacity' => 5,
             'is_accepting_registrations' => true,
         ]);
 
         $this->otherSupervisorUser = User::factory()->create([
-            'role_id'       => $supervisorRole->id,
-            'faculty_id'    => $faculty->id,
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $faculty->id,
             'department_id' => $department->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
         $this->otherSupervisorProfile = SupervisorProfile::create([
-            'user_id'                    => $this->otherSupervisorUser->id,
-            'capacity'                   => 5,
+            'user_id' => $this->otherSupervisorUser->id,
+            'capacity' => 5,
             'is_accepting_registrations' => true,
         ]);
 
         $this->student = User::factory()->create([
-            'role_id'       => $studentRole->id,
-            'faculty_id'    => $faculty->id,
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
             'department_id' => $department->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
 
         $this->otherStudent = User::factory()->create([
-            'role_id'       => $studentRole->id,
-            'faculty_id'    => $faculty->id,
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
             'department_id' => $department->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
 
         $this->team = Team::create([
             'academic_term_id' => $term->id,
-            'supervisor_id'    => $this->supervisorProfile->id,
-            'leader_id'        => $this->student->id,
-            'name'             => 'فريق التميز الأكاديمي',
-            'status'           => TeamStatus::Forming->value,
-            'team_size_limit'  => 5,
+            'supervisor_id' => $this->supervisorProfile->id,
+            'leader_id' => $this->student->id,
+            'name' => 'فريق التميز الأكاديمي',
+            'status' => TeamStatus::Forming->value,
+            'team_size_limit' => 5,
         ]);
 
         TeamMember::create([
-            'team_id'    => $this->team->id,
+            'team_id' => $this->team->id,
             'student_id' => $this->student->id,
-            'joined_at'  => now(),
+            'joined_at' => now(),
         ]);
 
         $template = StageTemplate::create([
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'academic_term_id' => $term->id,
-            'name'             => 'قالب المراحل القياسي',
-            'evaluation_type'  => EvaluationType::Numeric,
-            'stages_data'      => [],
-            'is_active'        => true,
-            'created_by'       => $this->coordinator->id,
+            'name' => 'قالب المراحل القياسي',
+            'evaluation_type' => EvaluationType::Numeric,
+            'stages_data' => [],
+            'is_active' => true,
+            'created_by' => $this->coordinator->id,
         ]);
 
         $this->stage = Stage::create([
             'stage_template_id' => $template->id,
-            'team_id'           => $this->team->id,
-            'name'              => 'المرحلة 1: مخططات النظام والتصميم المعماري',
-            'description'       => 'تسليم مخططات C4 ومخططات UML',
-            'due_at'            => Carbon::now()->addDays(10),
-            'weight'            => 20.00,
-            'evaluation_type'   => EvaluationType::Numeric,
-            'is_locked'         => false,
+            'team_id' => $this->team->id,
+            'name' => 'المرحلة 1: مخططات النظام والتصميم المعماري',
+            'description' => 'تسليم مخططات C4 ومخططات UML',
+            'due_at' => Carbon::now()->addDays(10),
+            'weight' => 20.00,
+            'evaluation_type' => EvaluationType::Numeric,
+            'is_locked' => false,
         ]);
 
         $this->submission = Submission::create([
-            'stage_id'     => $this->stage->id,
-            'team_id'      => $this->team->id,
+            'stage_id' => $this->stage->id,
+            'team_id' => $this->team->id,
             'submitted_by' => $this->student->id,
-            'status'       => SubmissionStatus::Submitted,
+            'status' => SubmissionStatus::Submitted,
             'submitted_at' => now(),
-            'is_late'      => false,
+            'is_late' => false,
             'text_content' => 'النسخة الأولية للمخططات المعمارية',
         ]);
     }
@@ -171,12 +180,12 @@ class SubmissionRevisionRequestTest extends TestCase
 
         $this->assertDatabaseHas('submission_revision_requests', [
             'submission_id' => $this->submission->id,
-            'requested_by'  => $this->supervisorUser->id,
-            'status'        => 'open',
+            'requested_by' => $this->supervisorUser->id,
+            'status' => 'open',
         ]);
 
         $this->assertDatabaseHas('audit_logs', [
-            'action'      => 'revision_requested',
+            'action' => 'revision_requested',
             'entity_type' => 'SubmissionRevisionRequest',
         ]);
     }
@@ -227,10 +236,10 @@ class SubmissionRevisionRequestTest extends TestCase
         $this->assertEquals(RevisionRequestStatus::Open, $revRequest->status);
 
         // 2. Student uploads revised file
-        $pdf = UploadedFile::fake()->createWithContent('revised_design.pdf', "%PDF-1.4 revised design %%EOF");
+        $pdf = UploadedFile::fake()->createWithContent('revised_design.pdf', '%PDF-1.4 revised design %%EOF');
         $resSubmit = $this->actingAs($this->student, 'sanctum')
             ->post("/api/v1/stages/{$this->stage->id}/submissions", [
-                'file'         => $pdf,
+                'file' => $pdf,
                 'text_content' => 'تم تصحيح كافة الملاحظات وإعادة رفع النموذج.',
             ]);
 
@@ -249,9 +258,9 @@ class SubmissionRevisionRequestTest extends TestCase
         // 1. Create revision request
         $req = SubmissionRevisionRequest::create([
             'submission_id' => $this->submission->id,
-            'requested_by'  => $this->supervisorUser->id,
-            'notes'         => 'ملاحظة تم إنشاؤها بالخطأ.',
-            'status'        => RevisionRequestStatus::Open,
+            'requested_by' => $this->supervisorUser->id,
+            'notes' => 'ملاحظة تم إنشاؤها بالخطأ.',
+            'status' => RevisionRequestStatus::Open,
         ]);
         $this->submission->update(['status' => SubmissionStatus::RevisionRequested]);
 
@@ -273,16 +282,16 @@ class SubmissionRevisionRequestTest extends TestCase
     {
         SubmissionRevisionRequest::create([
             'submission_id' => $this->submission->id,
-            'requested_by'  => $this->supervisorUser->id,
-            'notes'         => 'طلب تعديل 1',
-            'status'        => RevisionRequestStatus::Resolved,
-            'resolved_at'   => now(),
+            'requested_by' => $this->supervisorUser->id,
+            'notes' => 'طلب تعديل 1',
+            'status' => RevisionRequestStatus::Resolved,
+            'resolved_at' => now(),
         ]);
         SubmissionRevisionRequest::create([
             'submission_id' => $this->submission->id,
-            'requested_by'  => $this->supervisorUser->id,
-            'notes'         => 'طلب تعديل 2',
-            'status'        => RevisionRequestStatus::Open,
+            'requested_by' => $this->supervisorUser->id,
+            'notes' => 'طلب تعديل 2',
+            'status' => RevisionRequestStatus::Open,
         ]);
 
         // 1. Student on team can view

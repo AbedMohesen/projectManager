@@ -36,25 +36,25 @@ class DeleteOldSubmissionVersionJob implements ShouldQueue
             }
 
             AuditLog::create([
-                'actor_id'    => $this->actorId,
-                'action'      => 'submission_version_purged_storage',
+                'actor_id' => $this->actorId,
+                'action' => 'submission_version_purged_storage',
                 'entity_type' => 'SubmissionVersion',
-                'entity_id'   => (string) $this->submissionVersionId,
-                'old_value'   => [
-                    'storage_disk'      => $this->storageDisk,
-                    'storage_key'       => $this->storageKey,
+                'entity_id' => (string) $this->submissionVersionId,
+                'old_value' => [
+                    'storage_disk' => $this->storageDisk,
+                    'storage_key' => $this->storageKey,
                     'original_filename' => $this->originalFilename,
-                    'submission_id'     => $this->submissionId,
+                    'submission_id' => $this->submissionId,
                 ],
-                'new_value'   => [
+                'new_value' => [
                     'purged_from_storage' => true,
-                    'purged_at'           => now()->toIso8601String(),
+                    'purged_at' => now()->toIso8601String(),
                 ],
             ]);
         } catch (\Throwable $e) {
-            Log::error('Failed to purge old submission version from storage: ' . $e->getMessage(), [
+            Log::error('Failed to purge old submission version from storage: '.$e->getMessage(), [
                 'submission_version_id' => $this->submissionVersionId,
-                'storage_key'           => $this->storageKey,
+                'storage_key' => $this->storageKey,
             ]);
             throw $e;
         }

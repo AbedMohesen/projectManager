@@ -63,7 +63,7 @@ return new class extends Migration
 
         // Cast status column to the ENUM type for DB-level enforcement in PostgreSQL
         if (DB::getDriverName() === 'pgsql') {
-            DB::statement("ALTER TABLE users ALTER COLUMN status TYPE user_status USING status::user_status");
+            DB::statement('ALTER TABLE users ALTER COLUMN status TYPE user_status USING status::user_status');
         }
 
         // FK constraints

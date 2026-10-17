@@ -3,17 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Permission model — a granular action gate.
  * Source: Database Schema §8.
  *
- * @property int         $id
- * @property string      $name        e.g. "submissions.create", "teams.lock"
+ * @property int $id
+ * @property string $name e.g. "submissions.create", "teams.lock"
  * @property string|null $description
  */
-class Permission extends \Illuminate\Database\Eloquent\Model
+class Permission extends Model
 {
     use HasFactory;
 

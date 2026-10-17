@@ -16,8 +16,9 @@ use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\TeamMember;
 use App\Models\User;
+use App\Services\TeamService;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class TeamFormationTest extends TestCase
@@ -25,12 +26,19 @@ class TeamFormationTest extends TestCase
     use RefreshDatabase;
 
     protected User $studentRole;
+
     protected Faculty $faculty;
+
     protected Department $department;
+
     protected AcademicTerm $term;
+
     protected User $supervisorUser1;
+
     protected SupervisorProfile $supervisorProfile1;
+
     protected User $supervisorUser2;
+
     protected SupervisorProfile $supervisorProfile2;
 
     protected function setUp(): void
@@ -38,69 +46,69 @@ class TeamFormationTest extends TestCase
         parent::setUp();
 
         // Seed roles
-        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $this->seed(RoleSeeder::class);
 
         // Academic Structure
         $this->faculty = Faculty::create([
-            'name'      => 'كلية تكنولوجيا المعلومات',
-            'code'      => 'IT',
+            'name' => 'كلية تكنولوجيا المعلومات',
+            'code' => 'IT',
             'is_active' => true,
         ]);
 
         $this->department = Department::create([
             'faculty_id' => $this->faculty->id,
-            'name'       => 'هندسة البرمجيات',
-            'code'       => 'SWE',
-            'is_active'  => true,
+            'name' => 'هندسة البرمجيات',
+            'code' => 'SWE',
+            'is_active' => true,
         ]);
 
         $this->term = AcademicTerm::create([
-            'name'      => 'الفصل الأول 2026/2027',
-            'code'      => '2026-FALL',
+            'name' => 'الفصل الأول 2026/2027',
+            'code' => '2026-FALL',
             'starts_at' => now()->subDays(5),
-            'ends_at'   => now()->addMonths(4),
+            'ends_at' => now()->addMonths(4),
             'is_active' => true,
         ]);
 
         AcademicTermSetting::create([
-            'academic_term_id'          => $this->term->id,
-            'team_size'                 => 3, // Set limit to 3 for clean testing
-            'registration_opens_at'     => now()->subDays(5),
-            'registration_closes_at'    => now()->addDays(20),
-            'team_formation_opens_at'   => now()->subDays(5),
-            'team_formation_closes_at'  => now()->addDays(20),
+            'academic_term_id' => $this->term->id,
+            'team_size' => 3, // Set limit to 3 for clean testing
+            'registration_opens_at' => now()->subDays(5),
+            'registration_closes_at' => now()->addDays(20),
+            'team_formation_opens_at' => now()->subDays(5),
+            'team_formation_closes_at' => now()->addDays(20),
         ]);
 
         // Supervisor 1
         $supervisorRole = Role::where('name', UserRoleScope::Supervisor->value)->first();
         $this->supervisorUser1 = User::create([
-            'role_id'          => $supervisorRole->id,
-            'faculty_id'       => $this->faculty->id,
-            'department_id'    => $this->department->id,
-            'name'             => 'د. أحمد خليل',
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $this->faculty->id,
+            'department_id' => $this->department->id,
+            'name' => 'د. أحمد خليل',
             'university_email' => 'supervisor1@iugaza.edu.ps',
-            'password'         => 'password123',
-            'status'           => 'active',
+            'password' => 'password123',
+            'status' => 'active',
         ]);
         $this->supervisorProfile1 = SupervisorProfile::create([
-            'user_id'                    => $this->supervisorUser1->id,
-            'capacity'                   => 10,
+            'user_id' => $this->supervisorUser1->id,
+            'capacity' => 10,
             'is_accepting_registrations' => true,
         ]);
 
         // Supervisor 2
         $this->supervisorUser2 = User::create([
-            'role_id'          => $supervisorRole->id,
-            'faculty_id'       => $this->faculty->id,
-            'department_id'    => $this->department->id,
-            'name'             => 'د. رامي النجار',
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $this->faculty->id,
+            'department_id' => $this->department->id,
+            'name' => 'د. رامي النجار',
             'university_email' => 'supervisor2@iugaza.edu.ps',
-            'password'         => 'password123',
-            'status'           => 'active',
+            'password' => 'password123',
+            'status' => 'active',
         ]);
         $this->supervisorProfile2 = SupervisorProfile::create([
-            'user_id'                    => $this->supervisorUser2->id,
-            'capacity'                   => 10,
+            'user_id' => $this->supervisorUser2->id,
+            'capacity' => 10,
             'is_accepting_registrations' => true,
         ]);
     }
@@ -109,22 +117,22 @@ class TeamFormationTest extends TestCase
     {
         $studentRole = Role::where('name', UserRoleScope::Student->value)->first();
         $student = User::create([
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => $this->faculty->id,
-            'department_id'    => $this->department->id,
-            'name'             => 'طالب ' . substr($email, 0, 5),
+            'role_id' => $studentRole->id,
+            'faculty_id' => $this->faculty->id,
+            'department_id' => $this->department->id,
+            'name' => 'طالب '.substr($email, 0, 5),
             'university_email' => $email,
-            'university_id'    => '2026' . rand(1000, 9999),
-            'password'         => 'password123',
-            'status'           => 'active',
+            'university_id' => '2026'.rand(1000, 9999),
+            'password' => 'password123',
+            'status' => 'active',
         ]);
 
         SupervisorRegistration::create([
-            'student_id'       => $student->id,
-            'supervisor_id'    => $supervisor->id,
+            'student_id' => $student->id,
+            'supervisor_id' => $supervisor->id,
             'academic_term_id' => $this->term->id,
-            'status'           => 'active',
-            'registered_at'    => now(),
+            'status' => 'active',
+            'registered_at' => now(),
         ]);
 
         return $student;
@@ -146,14 +154,14 @@ class TeamFormationTest extends TestCase
             ->assertJsonPath('data.active_members_count', 1);
 
         $this->assertDatabaseHas('teams', [
-            'name'      => 'فريق الأمل والتميز',
+            'name' => 'فريق الأمل والتميز',
             'leader_id' => $student->id,
-            'status'    => 'forming',
+            'status' => 'forming',
         ]);
 
         $this->assertDatabaseHas('team_members', [
             'student_id' => $student->id,
-            'left_at'    => null,
+            'left_at' => null,
         ]);
     }
 
@@ -161,14 +169,14 @@ class TeamFormationTest extends TestCase
     {
         $studentRole = Role::where('name', UserRoleScope::Student->value)->first();
         $unregisteredStudent = User::create([
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => $this->faculty->id,
-            'department_id'    => $this->department->id,
-            'name'             => 'طالب بلا مشرف',
+            'role_id' => $studentRole->id,
+            'faculty_id' => $this->faculty->id,
+            'department_id' => $this->department->id,
+            'name' => 'طالب بلا مشرف',
             'university_email' => 'no_sup@iugaza.edu.ps',
-            'university_id'    => '20268888',
-            'password'         => 'password123',
-            'status'           => 'active',
+            'university_id' => '20268888',
+            'password' => 'password123',
+            'status' => 'active',
         ]);
 
         $response = $this->actingAs($unregisteredStudent, 'sanctum')->postJson('/api/v1/teams', [
@@ -193,10 +201,10 @@ class TeamFormationTest extends TestCase
     public function test_team_leader_can_invite_student_registered_with_same_supervisor(): void
     {
         $leader = $this->createRegisteredStudent('leader@iugaza.edu.ps', $this->supervisorProfile1);
-        $peer   = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
+        $peer = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
 
         $teamRes = $this->actingAs($leader, 'sanctum')->postJson('/api/v1/teams', ['name' => 'فريق النظم'])->assertStatus(201);
-        $teamId  = $teamRes->json('data.id');
+        $teamId = $teamRes->json('data.id');
 
         $inviteRes = $this->actingAs($leader, 'sanctum')->postJson("/api/v1/teams/{$teamId}/invitations", [
             'invited_student_id' => $peer->id,
@@ -207,9 +215,9 @@ class TeamFormationTest extends TestCase
             ->assertJsonPath('data.status', 'pending');
 
         $this->assertDatabaseHas('team_invitations', [
-            'team_id'            => $teamId,
+            'team_id' => $teamId,
             'invited_student_id' => $peer->id,
-            'status'             => 'pending',
+            'status' => 'pending',
         ]);
     }
 
@@ -219,7 +227,7 @@ class TeamFormationTest extends TestCase
         $otherStudent = $this->createRegisteredStudent('other@iugaza.edu.ps', $this->supervisorProfile2); // Different supervisor!
 
         $teamRes = $this->actingAs($leader, 'sanctum')->postJson('/api/v1/teams', ['name' => 'فريق النظم'])->assertStatus(201);
-        $teamId  = $teamRes->json('data.id');
+        $teamId = $teamRes->json('data.id');
 
         $response = $this->actingAs($leader, 'sanctum')->postJson("/api/v1/teams/{$teamId}/invitations", [
             'invited_student_id' => $otherStudent->id,
@@ -232,10 +240,10 @@ class TeamFormationTest extends TestCase
     public function test_student_can_accept_invitation_and_joins_team(): void
     {
         $leader = $this->createRegisteredStudent('leader@iugaza.edu.ps', $this->supervisorProfile1);
-        $peer   = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
+        $peer = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
 
         $teamRes = $this->actingAs($leader, 'sanctum')->postJson('/api/v1/teams', ['name' => 'فريق النظم'])->assertStatus(201);
-        $teamId  = $teamRes->json('data.id');
+        $teamId = $teamRes->json('data.id');
 
         $inviteRes = $this->actingAs($leader, 'sanctum')->postJson("/api/v1/teams/{$teamId}/invitations", [
             'invited_student_id' => $peer->id,
@@ -249,13 +257,13 @@ class TeamFormationTest extends TestCase
             ->assertJsonPath('message', 'تم قبول الدعوة والانضمام للفريق بنجاح.');
 
         $this->assertDatabaseHas('team_members', [
-            'team_id'    => $teamId,
+            'team_id' => $teamId,
             'student_id' => $peer->id,
-            'left_at'    => null,
+            'left_at' => null,
         ]);
 
         $this->assertDatabaseHas('team_invitations', [
-            'id'     => $inviteId,
+            'id' => $inviteId,
             'status' => 'accepted',
         ]);
     }
@@ -264,11 +272,11 @@ class TeamFormationTest extends TestCase
     {
         // team_size is set to 3 in setUp()
         $leader = $this->createRegisteredStudent('leader@iugaza.edu.ps', $this->supervisorProfile1);
-        $peer1  = $this->createRegisteredStudent('peer1@iugaza.edu.ps', $this->supervisorProfile1);
-        $peer2  = $this->createRegisteredStudent('peer2@iugaza.edu.ps', $this->supervisorProfile1);
+        $peer1 = $this->createRegisteredStudent('peer1@iugaza.edu.ps', $this->supervisorProfile1);
+        $peer2 = $this->createRegisteredStudent('peer2@iugaza.edu.ps', $this->supervisorProfile1);
 
         $teamRes = $this->actingAs($leader, 'sanctum')->postJson('/api/v1/teams', ['name' => 'فريق الثلاثي'])->assertStatus(201);
-        $teamId  = $teamRes->json('data.id');
+        $teamId = $teamRes->json('data.id');
 
         // Invite and accept peer1 (members count = 2)
         $inv1 = $this->actingAs($leader, 'sanctum')->postJson("/api/v1/teams/{$teamId}/invitations", ['invited_student_id' => $peer1->id])->assertStatus(201);
@@ -291,10 +299,10 @@ class TeamFormationTest extends TestCase
     public function test_student_can_reject_invitation(): void
     {
         $leader = $this->createRegisteredStudent('leader@iugaza.edu.ps', $this->supervisorProfile1);
-        $peer   = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
+        $peer = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
 
         $teamRes = $this->actingAs($leader, 'sanctum')->postJson('/api/v1/teams')->assertStatus(201);
-        $teamId  = $teamRes->json('data.id');
+        $teamId = $teamRes->json('data.id');
 
         $invRes = $this->actingAs($leader, 'sanctum')->postJson("/api/v1/teams/{$teamId}/invitations", ['invited_student_id' => $peer->id])->assertStatus(201);
         $inviteId = $invRes->json('data.id');
@@ -305,12 +313,12 @@ class TeamFormationTest extends TestCase
             ->assertJsonPath('data.status', 'rejected');
 
         $this->assertDatabaseHas('team_invitations', [
-            'id'     => $inviteId,
+            'id' => $inviteId,
             'status' => 'rejected',
         ]);
 
         $this->assertDatabaseMissing('team_members', [
-            'team_id'    => $teamId,
+            'team_id' => $teamId,
             'student_id' => $peer->id,
         ]);
     }
@@ -319,29 +327,29 @@ class TeamFormationTest extends TestCase
     {
         // Team limit is 3. Leader is member 1. Only 2 spots left.
         $leader = $this->createRegisteredStudent('leader@iugaza.edu.ps', $this->supervisorProfile1);
-        $p1     = $this->createRegisteredStudent('p1@iugaza.edu.ps', $this->supervisorProfile1);
-        $p2     = $this->createRegisteredStudent('p2@iugaza.edu.ps', $this->supervisorProfile1);
-        $p3     = $this->createRegisteredStudent('p3@iugaza.edu.ps', $this->supervisorProfile1);
+        $p1 = $this->createRegisteredStudent('p1@iugaza.edu.ps', $this->supervisorProfile1);
+        $p2 = $this->createRegisteredStudent('p2@iugaza.edu.ps', $this->supervisorProfile1);
+        $p3 = $this->createRegisteredStudent('p3@iugaza.edu.ps', $this->supervisorProfile1);
 
         $team = Team::create([
             'academic_term_id' => $this->term->id,
-            'supervisor_id'    => $this->supervisorProfile1->id,
-            'leader_id'        => $leader->id,
-            'team_size_limit'  => 3,
-            'status'           => TeamStatus::Forming->value,
+            'supervisor_id' => $this->supervisorProfile1->id,
+            'leader_id' => $leader->id,
+            'team_size_limit' => 3,
+            'status' => TeamStatus::Forming->value,
         ]);
 
         TeamMember::create([
-            'team_id'    => $team->id,
+            'team_id' => $team->id,
             'student_id' => $leader->id,
-            'joined_at'  => now(),
+            'joined_at' => now(),
         ]);
 
         $inv1 = TeamInvitation::create(['team_id' => $team->id, 'invited_student_id' => $p1->id, 'invited_by' => $leader->id]);
         $inv2 = TeamInvitation::create(['team_id' => $team->id, 'invited_student_id' => $p2->id, 'invited_by' => $leader->id]);
         $inv3 = TeamInvitation::create(['team_id' => $team->id, 'invited_student_id' => $p3->id, 'invited_by' => $leader->id]);
 
-        $teamService = app(\App\Services\TeamService::class);
+        $teamService = app(TeamService::class);
 
         // p1 and p2 accept successfully
         $teamService->acceptInvitation($p1, $inv1->id);
@@ -362,10 +370,10 @@ class TeamFormationTest extends TestCase
     public function test_leader_can_remove_member_from_forming_team(): void
     {
         $leader = $this->createRegisteredStudent('leader@iugaza.edu.ps', $this->supervisorProfile1);
-        $peer   = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
+        $peer = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
 
         $teamRes = $this->actingAs($leader, 'sanctum')->postJson('/api/v1/teams')->assertStatus(201);
-        $teamId  = $teamRes->json('data.id');
+        $teamId = $teamRes->json('data.id');
 
         $invRes = $this->actingAs($leader, 'sanctum')->postJson("/api/v1/teams/{$teamId}/invitations", ['invited_student_id' => $peer->id])->assertStatus(201);
         $this->actingAs($peer, 'sanctum')->postJson("/api/v1/invitations/{$invRes->json('data.id')}/accept")->assertStatus(200);
@@ -376,7 +384,7 @@ class TeamFormationTest extends TestCase
             ->assertJsonPath('message', 'تم استبعاد العضو من الفريق بنجاح.');
 
         $this->assertDatabaseHas('team_members', [
-            'team_id'    => $teamId,
+            'team_id' => $teamId,
             'student_id' => $peer->id,
         ]);
         $member = TeamMember::where('team_id', $teamId)->where('student_id', $peer->id)->first();
@@ -386,10 +394,10 @@ class TeamFormationTest extends TestCase
     public function test_member_can_leave_forming_team(): void
     {
         $leader = $this->createRegisteredStudent('leader@iugaza.edu.ps', $this->supervisorProfile1);
-        $peer   = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
+        $peer = $this->createRegisteredStudent('peer@iugaza.edu.ps', $this->supervisorProfile1);
 
         $teamRes = $this->actingAs($leader, 'sanctum')->postJson('/api/v1/teams')->assertStatus(201);
-        $teamId  = $teamRes->json('data.id');
+        $teamId = $teamRes->json('data.id');
 
         $invRes = $this->actingAs($leader, 'sanctum')->postJson("/api/v1/teams/{$teamId}/invitations", ['invited_student_id' => $peer->id])->assertStatus(201);
         $this->actingAs($peer, 'sanctum')->postJson("/api/v1/invitations/{$invRes->json('data.id')}/accept")->assertStatus(200);

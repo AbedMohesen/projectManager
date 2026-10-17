@@ -22,7 +22,7 @@ class InviteMemberRequest extends FormRequest
     {
         return [
             'invited_student_id.required' => 'يجب تحديد الطالب المراد دعوته.',
-            'invited_student_id.exists'   => 'الطالب المحدد غير مسجل في النظام.',
+            'invited_student_id.exists' => 'الطالب المحدد غير مسجل في النظام.',
         ];
     }
 }

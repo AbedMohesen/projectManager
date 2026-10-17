@@ -29,11 +29,11 @@ class SubmissionVersion extends Model
     ];
 
     protected $casts = [
-        'kind'           => SubmissionVersionKind::class,
+        'kind' => SubmissionVersionKind::class,
         'version_number' => 'integer',
-        'size_bytes'     => 'integer',
-        'created_at'     => 'datetime',
-        'deleted_at'     => 'datetime',
+        'size_bytes' => 'integer',
+        'created_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     public function submission(): BelongsTo

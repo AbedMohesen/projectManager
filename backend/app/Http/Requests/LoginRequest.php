@@ -19,7 +19,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'university_email' => ['required', 'email', 'max:255'],
-            'password'         => ['required', 'string'],
+            'password' => ['required', 'string'],
         ];
     }
 
@@ -27,8 +27,8 @@ class LoginRequest extends FormRequest
     {
         return [
             'university_email.required' => 'البريد الجامعي مطلوب.',
-            'university_email.email'    => 'البريد الجامعي غير صالح.',
-            'password.required'         => 'كلمة المرور مطلوبة.',
+            'university_email.email' => 'البريد الجامعي غير صالح.',
+            'password.required' => 'كلمة المرور مطلوبة.',
         ];
     }
 }

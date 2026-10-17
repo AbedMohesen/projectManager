@@ -29,7 +29,7 @@ class SupervisorCapacityHistory extends Model
         return [
             'old_capacity' => 'integer',
             'new_capacity' => 'integer',
-            'created_at'   => 'datetime',
+            'created_at' => 'datetime',
         ];
     }
 

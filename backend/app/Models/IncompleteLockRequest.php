@@ -22,8 +22,8 @@ class IncompleteLockRequest extends Model
 
     protected $casts = [
         'reviewed_at' => 'datetime',
-        'created_at'  => 'datetime',
-        'updated_at'  => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function team(): BelongsTo

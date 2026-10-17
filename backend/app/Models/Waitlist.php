@@ -27,8 +27,8 @@ class Waitlist extends Model
     ];
 
     protected $casts = [
-        'status'      => WaitlistStatus::class,
-        'created_at'  => 'datetime',
+        'status' => WaitlistStatus::class,
+        'created_at' => 'datetime',
         'resolved_at' => 'datetime',
     ];
 

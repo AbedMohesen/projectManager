@@ -23,6 +23,7 @@ const SubmissionPage             = lazy(() => import('@/pages/submissions/Submis
 const EvaluationPage             = lazy(() => import('@/pages/evaluations/EvaluationPage'))
 const EvaluationListPage         = lazy(() => import('@/pages/evaluations/EvaluationListPage'))
 const NotificationsPage          = lazy(() => import('@/pages/NotificationsPage'))
+const TeamConversationPage       = lazy(() => import('@/pages/TeamConversationPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -262,6 +263,16 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <NotificationsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Team Conversations & Messaging (Phase 1.2.1, FR-27, FR-27a, US-100) */}
+            <Route
+              path="/team/conversation"
+              element={
+                <ProtectedRoute allowedRoles={['student', 'supervisor']}>
+                  <TeamConversationPage />
                 </ProtectedRoute>
               }
             />

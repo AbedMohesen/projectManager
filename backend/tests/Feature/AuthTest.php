@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\UserRoleScope;
 use App\Enums\UserStatus;
+use App\Models\Faculty;
 use App\Models\PreapprovedStudentId;
 use App\Models\Role;
 use App\Models\User;
@@ -20,6 +20,7 @@ class AuthTest extends TestCase
     use RefreshDatabase;
 
     private Role $studentRole;
+
     private Role $adminRole;
 
     protected function setUp(): void
@@ -28,12 +29,12 @@ class AuthTest extends TestCase
 
         // Seed the roles first — required for all tests
         $this->studentRole = Role::factory()->student()->create();
-        $this->adminRole   = Role::factory()->admin()->create();
+        $this->adminRole = Role::factory()->admin()->create();
 
         // Ensure default faculty exists for registration validation (Phase 1.0.3)
-        \App\Models\Faculty::create([
-            'name'      => 'كلية تكنولوجيا المعلومات',
-            'code'      => 'IT',
+        Faculty::create([
+            'name' => 'كلية تكنولوجيا المعلومات',
+            'code' => 'IT',
             'is_active' => true,
         ]);
     }
@@ -45,20 +46,20 @@ class AuthTest extends TestCase
     {
         // Arrange: add university_id to pre-approved list
         PreapprovedStudentId::create([
-            'university_id'    => '220201001',
-            'faculty_id'       => 1,          // Mocked until faculties table exists
-            'department_id'    => null,
+            'university_id' => '220201001',
+            'faculty_id' => 1,          // Mocked until faculties table exists
+            'department_id' => null,
             'academic_term_id' => 1,
-            'uploaded_by'      => $this->createAdminUser()->id,
+            'uploaded_by' => $this->createAdminUser()->id,
         ]);
 
         // Act
         $response = $this->postJson('/api/v1/auth/register', [
-            'name'                  => 'محمد عبد الله',
-            'university_email'      => 'student@iugaza.edu.ps',
-            'university_id'         => '220201001',
-            'faculty_id'            => 1,
-            'password'              => 'password123',
+            'name' => 'محمد عبد الله',
+            'university_email' => 'student@iugaza.edu.ps',
+            'university_id' => '220201001',
+            'faculty_id' => 1,
+            'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
 
@@ -69,7 +70,7 @@ class AuthTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'university_email' => 'student@iugaza.edu.ps',
-            'university_id'    => '220201001',
+            'university_id' => '220201001',
         ]);
     }
 
@@ -77,11 +78,11 @@ class AuthTest extends TestCase
     public function student_cannot_register_with_unapproved_university_id(): void
     {
         $response = $this->postJson('/api/v1/auth/register', [
-            'name'                  => 'طالب غير مقبول',
-            'university_email'      => 'unknown@iugaza.edu.ps',
-            'university_id'         => '999999999',
-            'faculty_id'            => 1,
-            'password'              => 'password123',
+            'name' => 'طالب غير مقبول',
+            'university_email' => 'unknown@iugaza.edu.ps',
+            'university_id' => '999999999',
+            'faculty_id' => 1,
+            'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
 
@@ -93,16 +94,16 @@ class AuthTest extends TestCase
     public function registration_fails_with_duplicate_email(): void
     {
         User::factory()->create([
-            'role_id'          => $this->studentRole->id,
+            'role_id' => $this->studentRole->id,
             'university_email' => 'duplicate@iugaza.edu.ps',
         ]);
 
         $response = $this->postJson('/api/v1/auth/register', [
-            'name'                  => 'طالب آخر',
-            'university_email'      => 'duplicate@iugaza.edu.ps',
-            'university_id'         => '123456',
-            'faculty_id'            => 1,
-            'password'              => 'password123',
+            'name' => 'طالب آخر',
+            'university_email' => 'duplicate@iugaza.edu.ps',
+            'university_id' => '123456',
+            'faculty_id' => 1,
+            'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
 
@@ -119,7 +120,7 @@ class AuthTest extends TestCase
 
         $response = $this->postJson('/api/v1/auth/login', [
             'university_email' => 'student@iugaza.edu.ps',
-            'password'         => 'password',
+            'password' => 'password',
         ]);
 
         $response->assertOk()
@@ -137,15 +138,15 @@ class AuthTest extends TestCase
     public function pending_user_cannot_login(): void
     {
         User::factory()->create([
-            'role_id'          => $this->studentRole->id,
+            'role_id' => $this->studentRole->id,
             'university_email' => 'pending@iugaza.edu.ps',
-            'password'         => bcrypt('password'),
-            'status'           => UserStatus::Pending->value,
+            'password' => bcrypt('password'),
+            'status' => UserStatus::Pending->value,
         ]);
 
         $response = $this->postJson('/api/v1/auth/login', [
             'university_email' => 'pending@iugaza.edu.ps',
-            'password'         => 'password',
+            'password' => 'password',
         ]);
 
         $response->assertStatus(422)
@@ -159,7 +160,7 @@ class AuthTest extends TestCase
 
         $response = $this->postJson('/api/v1/auth/login', [
             'university_email' => 'student@iugaza.edu.ps',
-            'password'         => 'wrong-password',
+            'password' => 'wrong-password',
         ]);
 
         $response->assertStatus(422)
@@ -171,7 +172,7 @@ class AuthTest extends TestCase
     {
         $response = $this->postJson('/api/v1/auth/login', [
             'university_email' => 'nobody@iugaza.edu.ps',
-            'password'         => 'password',
+            'password' => 'password',
         ]);
 
         $response->assertStatus(422)
@@ -197,7 +198,7 @@ class AuthTest extends TestCase
     /** @test */
     public function authenticated_user_can_logout(): void
     {
-        $user  = $this->createActiveUser('logout@iugaza.edu.ps');
+        $user = $this->createActiveUser('logout@iugaza.edu.ps');
         $token = $user->createToken('test')->plainTextToken;
 
         $response = $this->withToken($token)
@@ -228,13 +229,13 @@ class AuthTest extends TestCase
     /** @test */
     public function sanctum_token_is_revoked_on_new_login(): void
     {
-        $user      = $this->createActiveUser('revoke@iugaza.edu.ps');
-        $oldToken  = $user->createToken('old-device')->plainTextToken;
+        $user = $this->createActiveUser('revoke@iugaza.edu.ps');
+        $oldToken = $user->createToken('old-device')->plainTextToken;
 
         // Login again — old token should be revoked
         $this->postJson('/api/v1/auth/login', [
             'university_email' => 'revoke@iugaza.edu.ps',
-            'password'         => 'password',
+            'password' => 'password',
         ])->assertOk();
 
         // Old token should now be invalid
@@ -248,18 +249,18 @@ class AuthTest extends TestCase
     private function createActiveUser(string $email): User
     {
         return User::factory()->active()->create([
-            'role_id'          => $this->studentRole->id,
+            'role_id' => $this->studentRole->id,
             'university_email' => $email,
-            'password'         => bcrypt('password'),
+            'password' => bcrypt('password'),
         ]);
     }
 
     private function createAdminUser(): User
     {
         return User::factory()->active()->create([
-            'role_id'          => $this->adminRole->id,
+            'role_id' => $this->adminRole->id,
             'university_email' => 'admin@iugaza.edu.ps',
-            'password'         => bcrypt('password'),
+            'password' => bcrypt('password'),
         ]);
     }
 }

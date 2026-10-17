@@ -23,8 +23,8 @@ class StageTemplate extends Model
     ];
 
     protected $casts = [
-        'is_active'       => 'boolean',
-        'stages_data'     => 'array',
+        'is_active' => 'boolean',
+        'stages_data' => 'array',
         'evaluation_type' => EvaluationType::class,
     ];
 

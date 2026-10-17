@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TeamInvitationStatus;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,9 +17,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $invited_student_id
  * @property int $invited_by
  * @property string $status
- * @property \Carbon\Carbon|null $responded_at
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
+ * @property Carbon|null $responded_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 class TeamInvitation extends Model
 {

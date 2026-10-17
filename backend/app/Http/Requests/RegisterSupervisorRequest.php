@@ -22,7 +22,7 @@ class RegisterSupervisorRequest extends FormRequest
     {
         return [
             'supervisor_id.required' => 'يرجى تحديد المشرف الأكاديمي المراد التسجيل لديه.',
-            'supervisor_id.exists'   => 'المشرف المحدد غير موجود في النظام.',
+            'supervisor_id.exists' => 'المشرف المحدد غير موجود في النظام.',
         ];
     }
 }

@@ -11,20 +11,20 @@ namespace App\Enums;
  */
 enum UserRoleScope: string
 {
-    case Student     = 'student';
-    case TeamLeader  = 'team_leader';   // Derived — for Gate/Policy logic only
-    case Supervisor  = 'supervisor';
+    case Student = 'student';
+    case TeamLeader = 'team_leader';   // Derived — for Gate/Policy logic only
+    case Supervisor = 'supervisor';
     case Coordinator = 'coordinator';
-    case Admin       = 'admin';
+    case Admin = 'admin';
 
     public function displayName(): string
     {
-        return match($this) {
-            self::Student     => 'طالب',
-            self::TeamLeader  => 'قائد فريق',
-            self::Supervisor  => 'مشرف أكاديمي',
+        return match ($this) {
+            self::Student => 'طالب',
+            self::TeamLeader => 'قائد فريق',
+            self::Supervisor => 'مشرف أكاديمي',
             self::Coordinator => 'منسق الكلية',
-            self::Admin       => 'مسؤول النظام',
+            self::Admin => 'مسؤول النظام',
         };
     }
 }

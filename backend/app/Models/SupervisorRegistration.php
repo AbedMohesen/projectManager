@@ -23,9 +23,9 @@ class SupervisorRegistration extends Model
     ];
 
     protected $casts = [
-        'status'        => RegistrationStatus::class,
+        'status' => RegistrationStatus::class,
         'registered_at' => 'datetime',
-        'cancelled_at'  => 'datetime',
+        'cancelled_at' => 'datetime',
     ];
 
     /**

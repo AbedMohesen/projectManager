@@ -25,9 +25,9 @@ class Submission extends Model
     ];
 
     protected $casts = [
-        'status'       => SubmissionStatus::class,
+        'status' => SubmissionStatus::class,
         'submitted_at' => 'datetime',
-        'is_late'      => 'boolean',
+        'is_late' => 'boolean',
     ];
 
     public function stage(): BelongsTo

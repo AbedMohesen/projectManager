@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,9 +16,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $user_id
  * @property string $translation_key
  * @property array $variables
- * @property \Carbon\Carbon|null $read_at
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
+ * @property Carbon|null $read_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 class Notification extends Model
 {
@@ -32,6 +33,7 @@ class Notification extends Model
      * Primary key configuration.
      */
     protected $keyType = 'string';
+
     public $incrementing = false;
 
     protected $fillable = [
@@ -82,8 +84,10 @@ class Notification extends Model
     {
         if ($this->read_at === null) {
             $this->read_at = now();
+
             return $this->save();
         }
+
         return true;
     }
 }

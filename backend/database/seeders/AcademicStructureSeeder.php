@@ -20,7 +20,7 @@ class AcademicStructureSeeder extends Seeder
         $faculty = Faculty::updateOrCreate(
             ['code' => 'IT'],
             [
-                'name'      => 'كلية تكنولوجيا المعلومات',
+                'name' => 'كلية تكنولوجيا المعلومات',
                 'is_active' => true,
             ]
         );
@@ -29,10 +29,10 @@ class AcademicStructureSeeder extends Seeder
         Department::updateOrCreate(
             [
                 'faculty_id' => $faculty->id,
-                'code'       => 'CSE',
+                'code' => 'CSE',
             ],
             [
-                'name'      => 'قسم هندسة أنظمة الحاسوب',
+                'name' => 'قسم هندسة أنظمة الحاسوب',
                 'is_active' => true,
             ]
         );
@@ -42,7 +42,7 @@ class AcademicStructureSeeder extends Seeder
             ['name' => 'الفصل الدراسي الأول 2026/2027'],
             [
                 'starts_at' => now()->startOfYear(),
-                'ends_at'   => now()->startOfYear()->addMonths(5),
+                'ends_at' => now()->startOfYear()->addMonths(5),
                 'is_active' => true,
             ]
         );
@@ -50,10 +50,10 @@ class AcademicStructureSeeder extends Seeder
         AcademicTermSetting::updateOrCreate(
             ['academic_term_id' => $term->id],
             [
-                'team_size'                => 5,
-                'registration_opens_at'    => now()->subDays(5),
-                'registration_closes_at'   => now()->addDays(20),
-                'team_formation_opens_at'  => now()->addDays(21),
+                'team_size' => 5,
+                'registration_opens_at' => now()->subDays(5),
+                'registration_closes_at' => now()->addDays(20),
+                'team_formation_opens_at' => now()->addDays(21),
                 'team_formation_closes_at' => now()->addDays(35),
             ]
         );

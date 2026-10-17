@@ -50,8 +50,8 @@ class SupervisorSeeder extends Seeder
             $profile1 = SupervisorProfile::updateOrCreate(
                 ['user_id' => $supervisor1->id],
                 [
-                    'capacity'                   => 12,
-                    'bio'                        => 'أستاذ مشارك متخصص في أبحاث هندسة البرمجيات، الأنظمة الموزعة، وتطبيقات الويب السحابية ذات الأداء العالي.',
+                    'capacity' => 12,
+                    'bio' => 'أستاذ مشارك متخصص في أبحاث هندسة البرمجيات، الأنظمة الموزعة، وتطبيقات الويب السحابية ذات الأداء العالي.',
                     'is_accepting_registrations' => true,
                 ]
             );
@@ -65,11 +65,11 @@ class SupervisorSeeder extends Seeder
             SupervisorCapacityHistory::firstOrCreate(
                 [
                     'supervisor_profile_id' => $profile1->id,
-                    'new_capacity'          => 12,
+                    'new_capacity' => 12,
                 ],
                 [
                     'old_capacity' => null,
-                    'changed_by'   => $admin?->id ?? $supervisor1->id,
+                    'changed_by' => $admin?->id ?? $supervisor1->id,
                 ]
             );
         }
@@ -78,13 +78,13 @@ class SupervisorSeeder extends Seeder
         $supervisor2 = User::updateOrCreate(
             ['university_email' => 'supervisor2@iugaza.edu.ps'],
             [
-                'name'              => 'د. رامي النجار',
-                'password'          => Hash::make('password123'),
-                'role_id'           => $supervisorRole->id,
-                'faculty_id'        => $faculty?->id ?? 1,
-                'department_id'     => $department?->id,
-                'university_id'     => 'EMP-003',
-                'status'            => UserStatus::Active->value,
+                'name' => 'د. رامي النجار',
+                'password' => Hash::make('password123'),
+                'role_id' => $supervisorRole->id,
+                'faculty_id' => $faculty?->id ?? 1,
+                'department_id' => $department?->id,
+                'university_id' => 'EMP-003',
+                'status' => UserStatus::Active->value,
                 'email_verified_at' => now(),
             ]
         );
@@ -92,8 +92,8 @@ class SupervisorSeeder extends Seeder
         $profile2 = SupervisorProfile::updateOrCreate(
             ['user_id' => $supervisor2->id],
             [
-                'capacity'                   => 9,
-                'bio'                        => 'باحث متخصص في خوارزميات الذكاء الاصطناعي، تعلم الآلة، وتطبيقات رؤية الحاسوب ومعالجة اللغات الطبيعية.',
+                'capacity' => 9,
+                'bio' => 'باحث متخصص في خوارزميات الذكاء الاصطناعي، تعلم الآلة، وتطبيقات رؤية الحاسوب ومعالجة اللغات الطبيعية.',
                 'is_accepting_registrations' => true,
             ]
         );
@@ -107,11 +107,11 @@ class SupervisorSeeder extends Seeder
         SupervisorCapacityHistory::firstOrCreate(
             [
                 'supervisor_profile_id' => $profile2->id,
-                'new_capacity'          => 9,
+                'new_capacity' => 9,
             ],
             [
                 'old_capacity' => null,
-                'changed_by'   => $admin?->id ?? $supervisor2->id,
+                'changed_by' => $admin?->id ?? $supervisor2->id,
             ]
         );
 
@@ -119,13 +119,13 @@ class SupervisorSeeder extends Seeder
         $supervisor3 = User::updateOrCreate(
             ['university_email' => 'supervisor3@iugaza.edu.ps'],
             [
-                'name'              => 'د. سارة خضير',
-                'password'          => Hash::make('password123'),
-                'role_id'           => $supervisorRole->id,
-                'faculty_id'        => $faculty?->id ?? 1,
-                'department_id'     => $department?->id,
-                'university_id'     => 'EMP-004',
-                'status'            => UserStatus::Active->value,
+                'name' => 'د. سارة خضير',
+                'password' => Hash::make('password123'),
+                'role_id' => $supervisorRole->id,
+                'faculty_id' => $faculty?->id ?? 1,
+                'department_id' => $department?->id,
+                'university_id' => 'EMP-004',
+                'status' => UserStatus::Active->value,
                 'email_verified_at' => now(),
             ]
         );
@@ -133,8 +133,8 @@ class SupervisorSeeder extends Seeder
         $profile3 = SupervisorProfile::updateOrCreate(
             ['user_id' => $supervisor3->id],
             [
-                'capacity'                   => 15,
-                'bio'                        => 'أستاذة مساعدة في الأمن السيبراني، أمن النظم المدمجة، وإنترنت الأشياء وتشفير البيانات الحساسة.',
+                'capacity' => 15,
+                'bio' => 'أستاذة مساعدة في الأمن السيبراني، أمن النظم المدمجة، وإنترنت الأشياء وتشفير البيانات الحساسة.',
                 'is_accepting_registrations' => false, // Currently closed to test filtering
             ]
         );
@@ -147,11 +147,11 @@ class SupervisorSeeder extends Seeder
         SupervisorCapacityHistory::firstOrCreate(
             [
                 'supervisor_profile_id' => $profile3->id,
-                'new_capacity'          => 15,
+                'new_capacity' => 15,
             ],
             [
                 'old_capacity' => null,
-                'changed_by'   => $admin?->id ?? $supervisor3->id,
+                'changed_by' => $admin?->id ?? $supervisor3->id,
             ]
         );
     }

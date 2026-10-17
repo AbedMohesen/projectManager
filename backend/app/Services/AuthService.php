@@ -51,14 +51,14 @@ class AuthService
 
         return DB::transaction(function () use ($data, $studentRole): User {
             $user = User::create([
-                'role_id'          => $studentRole->id,
-                'faculty_id'       => $data['faculty_id'],
-                'department_id'    => $data['department_id'] ?? null,
-                'university_id'    => $data['university_id'],
+                'role_id' => $studentRole->id,
+                'faculty_id' => $data['faculty_id'],
+                'department_id' => $data['department_id'] ?? null,
+                'university_id' => $data['university_id'],
                 'university_email' => $data['university_email'],
-                'name'             => $data['name'],
-                'password'         => bcrypt($data['password']),
-                'status'           => UserStatus::Pending->value, // Admin must activate
+                'name' => $data['name'],
+                'password' => bcrypt($data['password']),
+                'status' => UserStatus::Pending->value, // Admin must activate
             ]);
 
             return $user->load('role');
@@ -68,9 +68,7 @@ class AuthService
     /**
      * Authenticate a user and issue a Sanctum token.
      *
-     * @param string $universityEmail
-     * @param string $password
-     * @param string $deviceName Human-readable device label (for token name)
+     * @param  string  $deviceName  Human-readable device label (for token name)
      * @return array{user: User, token: string}
      *
      * @throws ValidationException if credentials are wrong or account is not active.
@@ -89,10 +87,10 @@ class AuthService
         if (! $user->isActive()) {
             throw ValidationException::withMessages([
                 'university_email' => match ($user->status) {
-                    UserStatus::Pending   => 'حسابك قيد المراجعة من قِبَل الإدارة. يرجى الانتظار.',
+                    UserStatus::Pending => 'حسابك قيد المراجعة من قِبَل الإدارة. يرجى الانتظار.',
                     UserStatus::Suspended => 'حسابك موقوف. يرجى التواصل مع الإدارة.',
-                    UserStatus::Disabled  => 'حسابك معطل. يرجى التواصل مع الإدارة.',
-                    default               => 'حسابك غير مفعل.',
+                    UserStatus::Disabled => 'حسابك معطل. يرجى التواصل مع الإدارة.',
+                    default => 'حسابك غير مفعل.',
                 },
             ]);
         }
@@ -105,7 +103,7 @@ class AuthService
         $token = $user->createToken($deviceName)->plainTextToken;
 
         return [
-            'user'  => $user->load('role'),
+            'user' => $user->load('role'),
             'token' => $token,
         ];
     }

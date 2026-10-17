@@ -17,8 +17,8 @@ class FacultyRequest extends FormRequest
         $facultyId = $this->route('faculty')?->id ?? $this->route('faculty');
 
         return [
-            'name'      => ['required', 'string', 'max:255'],
-            'code'      => ['required', 'string', 'max:50', Rule::unique('faculties', 'code')->ignore($facultyId)],
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:50', Rule::unique('faculties', 'code')->ignore($facultyId)],
             'is_active' => ['boolean'],
         ];
     }
@@ -28,7 +28,7 @@ class FacultyRequest extends FormRequest
         return [
             'name.required' => 'اسم الكلية مطلوب.',
             'code.required' => 'رمز الكلية مطلوب.',
-            'code.unique'   => 'رمز الكلية مستخدم مسبقاً.',
+            'code.unique' => 'رمز الكلية مستخدم مسبقاً.',
         ];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\UserRoleScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -11,11 +12,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Role model — represents one of the 5 platform roles.
  * Source: Database Schema §7.
  *
- * @property int    $id
- * @property string $name         One of: student, team_leader, supervisor, coordinator, admin
+ * @property int $id
+ * @property string $name One of: student, team_leader, supervisor, coordinator, admin
  * @property string $display_name Human-readable label
  */
-class Role extends \Illuminate\Database\Eloquent\Model
+class Role extends Model
 {
     use HasFactory;
 

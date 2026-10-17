@@ -46,10 +46,10 @@ class StageController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([
-            'name'            => 'sometimes|string|max:255',
-            'description'     => 'nullable|string',
-            'due_at'          => 'sometimes|date',
-            'weight'          => 'nullable|numeric|min:0|max:100',
+            'name' => 'sometimes|string|max:255',
+            'description' => 'nullable|string',
+            'due_at' => 'sometimes|date',
+            'weight' => 'nullable|numeric|min:0|max:100',
             'evaluation_type' => 'sometimes|in:pass_fail,numeric',
         ]);
 
@@ -58,7 +58,7 @@ class StageController extends Controller
 
             return response()->json([
                 'message' => 'تم تعديل المرحلة بنجاح وتسجيل التعديل في سجل التدقيق.',
-                'data'    => $stage,
+                'data' => $stage,
             ]);
         } catch (TeamLockedException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -76,7 +76,7 @@ class StageController extends Controller
 
         return response()->json([
             'message' => 'تم قفل المرحلة بنجاح.',
-            'data'    => $stage,
+            'data' => $stage,
         ]);
     }
 }

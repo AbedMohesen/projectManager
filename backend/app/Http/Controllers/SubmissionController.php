@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\SubmissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Illuminate\Support\Facades\Storage;
 
 class SubmissionController extends Controller
 {
@@ -19,7 +19,7 @@ class SubmissionController extends Controller
     public function store(Request $request, int $stageId): JsonResponse
     {
         $request->validate([
-            'file'         => ['nullable', 'file'],
+            'file' => ['nullable', 'file'],
             'text_content' => ['nullable', 'string', 'max:10000'],
             'external_url' => ['nullable', 'url', 'max:2048'],
         ]);
@@ -33,7 +33,7 @@ class SubmissionController extends Controller
 
         return response()->json([
             'message' => 'تم حفظ التسليم بنجاح.',
-            'data'    => $submission,
+            'data' => $submission,
         ], 201);
     }
 
@@ -55,8 +55,8 @@ class SubmissionController extends Controller
     public function presignedUpload(Request $request, int $stageId): JsonResponse
     {
         $request->validate([
-            'filename'   => ['required', 'string', 'max:255'],
-            'mime_type'  => ['required', 'string', 'max:150'],
+            'filename' => ['required', 'string', 'max:255'],
+            'mime_type' => ['required', 'string', 'max:150'],
             'size_bytes' => ['required', 'integer', 'min:1'],
         ]);
 
@@ -92,8 +92,8 @@ class SubmissionController extends Controller
 
         // Direct stream fallback from local/public disk
         $version = $result['version'];
-        if (\Illuminate\Support\Facades\Storage::disk($version->storage_disk)->exists($version->storage_key)) {
-            return \Illuminate\Support\Facades\Storage::disk($version->storage_disk)
+        if (Storage::disk($version->storage_disk)->exists($version->storage_key)) {
+            return Storage::disk($version->storage_disk)
                 ->download($version->storage_key, $version->original_filename);
         }
 

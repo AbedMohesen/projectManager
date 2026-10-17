@@ -22,18 +22,18 @@ class SupervisorService
     {
         return DB::transaction(function () use ($data, $creator) {
             $profile = SupervisorProfile::create([
-                'user_id'                    => $data['user_id'],
-                'capacity'                   => $data['capacity'],
-                'bio'                        => $data['bio'] ?? null,
+                'user_id' => $data['user_id'],
+                'capacity' => $data['capacity'],
+                'bio' => $data['bio'] ?? null,
                 'is_accepting_registrations' => $data['is_accepting_registrations'] ?? false,
             ]);
 
             // Log initial capacity in history
             SupervisorCapacityHistory::create([
                 'supervisor_profile_id' => $profile->id,
-                'old_capacity'          => null,
-                'new_capacity'          => $profile->capacity,
-                'changed_by'            => $creator->id,
+                'old_capacity' => null,
+                'new_capacity' => $profile->capacity,
+                'changed_by' => $creator->id,
             ]);
 
             if (! empty($data['tag_ids'])) {
@@ -54,9 +54,9 @@ class SupervisorService
             if (isset($data['capacity']) && $data['capacity'] !== $profile->capacity) {
                 SupervisorCapacityHistory::create([
                     'supervisor_profile_id' => $profile->id,
-                    'old_capacity'          => $profile->capacity,
-                    'new_capacity'          => $data['capacity'],
-                    'changed_by'            => $updater->id,
+                    'old_capacity' => $profile->capacity,
+                    'new_capacity' => $data['capacity'],
+                    'changed_by' => $updater->id,
                 ]);
 
                 $profile->capacity = $data['capacity'];
@@ -95,9 +95,9 @@ class SupervisorService
             if ($profile->capacity !== $newCapacity) {
                 SupervisorCapacityHistory::create([
                     'supervisor_profile_id' => $profile->id,
-                    'old_capacity'          => $profile->capacity,
-                    'new_capacity'          => $newCapacity,
-                    'changed_by'            => $updater->id,
+                    'old_capacity' => $profile->capacity,
+                    'new_capacity' => $newCapacity,
+                    'changed_by' => $updater->id,
                 ]);
 
                 $profile->update(['capacity' => $newCapacity]);

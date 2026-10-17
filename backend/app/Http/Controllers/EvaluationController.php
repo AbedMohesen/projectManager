@@ -19,16 +19,16 @@ class EvaluationController extends Controller
     {
         $validated = $request->validate([
             'score_numeric' => ['nullable'],
-            'pass_fail'     => ['nullable'],
-            'comments'      => ['nullable', 'string', 'max:5000'],
-            'status'        => ['nullable', 'string', 'in:draft,approved,revised'],
+            'pass_fail' => ['nullable'],
+            'comments' => ['nullable', 'string', 'max:5000'],
+            'status' => ['nullable', 'string', 'in:draft,approved,revised'],
         ]);
 
         $evaluation = $this->evaluationService->evaluate($request->user(), $stageId, $validated);
 
         return response()->json([
             'message' => $evaluation->isApproved() ? 'تم اعتماد التقييم بنجاح.' : 'تم حفظ مسودة التقييم بنجاح.',
-            'data'    => $evaluation,
+            'data' => $evaluation,
         ], 200);
     }
 
@@ -53,7 +53,7 @@ class EvaluationController extends Controller
 
         return response()->json([
             'message' => 'تم اعتماد التقييم ونشره للفريق بنجاح.',
-            'data'    => $evaluation,
+            'data' => $evaluation,
         ]);
     }
 

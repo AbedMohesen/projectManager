@@ -11,11 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Department model representing an academic department within a faculty.
  * Source: Database Schema §4.
  *
- * @property int    $id
- * @property int    $faculty_id
+ * @property int $id
+ * @property int $faculty_id
  * @property string $name
  * @property string $code
- * @property bool   $is_active
+ * @property bool $is_active
  */
 class Department extends Model
 {
@@ -30,7 +30,7 @@ class Department extends Model
 
     protected $casts = [
         'faculty_id' => 'integer',
-        'is_active'   => 'boolean',
+        'is_active' => 'boolean',
     ];
 
     /**

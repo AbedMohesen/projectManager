@@ -24,7 +24,7 @@ class StageDeadlineExtensionController extends Controller
 
         $validated = $request->validate([
             'new_due_at' => 'required|date',
-            'reason'     => 'nullable|string|max:1000',
+            'reason' => 'nullable|string|max:1000',
         ]);
 
         try {
@@ -37,7 +37,7 @@ class StageDeadlineExtensionController extends Controller
 
             return response()->json([
                 'message' => 'تم تمديد الموعد النهائي للمرحلة بنجاح وتوثيقه رسمياً.',
-                'data'    => $extension,
+                'data' => $extension,
             ], 201);
         } catch (InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);

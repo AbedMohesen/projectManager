@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EvaluationStatus;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,9 +20,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property float|null $score_numeric
  * @property bool|null $pass_fail
  * @property string|null $comments
- * @property \Carbon\Carbon|null $approved_at
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
+ * @property Carbon|null $approved_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 class Evaluation extends Model
 {
@@ -39,10 +40,10 @@ class Evaluation extends Model
     ];
 
     protected $casts = [
-        'status'        => EvaluationStatus::class,
+        'status' => EvaluationStatus::class,
         'score_numeric' => 'decimal:2',
-        'pass_fail'     => 'boolean',
-        'approved_at'   => 'datetime',
+        'pass_fail' => 'boolean',
+        'approved_at' => 'datetime',
     ];
 
     // ─── Relationships ────────────────────────────────────────────────────────

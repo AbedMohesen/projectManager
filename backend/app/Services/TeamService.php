@@ -18,7 +18,6 @@ use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\TeamMember;
 use App\Models\User;
-use App\Services\AuditLogService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -39,7 +38,7 @@ class TeamService
                 ->first();
 
             if (! $activeReg) {
-                throw new NotRegisteredWithSupervisorException();
+                throw new NotRegisteredWithSupervisorException;
             }
 
             // 2. Verify student is not already an active member of any team
@@ -49,7 +48,7 @@ class TeamService
                 ->first();
 
             if ($existingMembership) {
-                throw new AlreadyInTeamException();
+                throw new AlreadyInTeamException;
             }
 
             // 3. Resolve team_size_limit from active academic term settings
@@ -57,22 +56,22 @@ class TeamService
             $teamSizeLimit = $term->settings?->team_size ?? 5;
 
             // 4. Create the team
-            $defaultName = $name ? trim($name) : ('فريق ' . ($student->name ? explode(' ', trim($student->name))[0] : 'المشروع'));
+            $defaultName = $name ? trim($name) : ('فريق '.($student->name ? explode(' ', trim($student->name))[0] : 'المشروع'));
 
             $team = Team::create([
                 'academic_term_id' => $activeReg->academic_term_id,
-                'supervisor_id'    => $activeReg->supervisor_id,
-                'leader_id'        => $student->id,
-                'name'             => $defaultName,
-                'team_size_limit'  => $teamSizeLimit,
-                'status'           => TeamStatus::Forming->value,
+                'supervisor_id' => $activeReg->supervisor_id,
+                'leader_id' => $student->id,
+                'name' => $defaultName,
+                'team_size_limit' => $teamSizeLimit,
+                'status' => TeamStatus::Forming->value,
             ]);
 
             // 5. Add student as the founding team member
             TeamMember::create([
-                'team_id'    => $team->id,
+                'team_id' => $team->id,
                 'student_id' => $student->id,
-                'joined_at'  => now(),
+                'joined_at' => now(),
             ]);
 
             return $team->load([
@@ -123,11 +122,11 @@ class TeamService
             $team = Team::where('id', $teamId)->lockForUpdate()->firstOrFail();
 
             if ($team->leader_id !== $leader->id) {
-                throw new NotTeamLeaderException();
+                throw new NotTeamLeaderException;
             }
 
             if ($team->status !== TeamStatus::Forming->value) {
-                throw new TeamLockedException();
+                throw new TeamLockedException;
             }
 
             if ($leader->id === $invitedStudentId) {
@@ -160,7 +159,7 @@ class TeamService
                 ->first();
 
             if (! $targetReg || $targetReg->supervisor_id !== $team->supervisor_id) {
-                throw new DifferentSupervisorException();
+                throw new DifferentSupervisorException;
             }
 
             // Check duplicate pending invitation
@@ -174,19 +173,19 @@ class TeamService
             }
 
             $invitation = TeamInvitation::create([
-                'team_id'            => $team->id,
+                'team_id' => $team->id,
                 'invited_student_id' => $invitedStudentId,
-                'invited_by'         => $leader->id,
-                'status'             => TeamInvitationStatus::Pending->value,
+                'invited_by' => $leader->id,
+                'status' => TeamInvitationStatus::Pending->value,
             ]);
 
             app(NotificationService::class)->send(
                 $invitedStudentId,
                 'notifications.team_invitation',
                 [
-                    'team_name'    => $team->name ?? ('فريق #' . $team->id),
+                    'team_name' => $team->name ?? ('فريق #'.$team->id),
                     'inviter_name' => $leader->name,
-                    'team_id'      => $team->id,
+                    'team_id' => $team->id,
                 ]
             );
 
@@ -231,7 +230,7 @@ class TeamService
             $team = Team::where('id', $invitation->team_id)->lockForUpdate()->firstOrFail();
 
             if ($team->status !== TeamStatus::Forming->value) {
-                throw new TeamLockedException();
+                throw new TeamLockedException;
             }
 
             $activeCount = TeamMember::where('team_id', $team->id)
@@ -245,15 +244,15 @@ class TeamService
 
             // Update invitation status
             $invitation->update([
-                'status'       => TeamInvitationStatus::Accepted->value,
+                'status' => TeamInvitationStatus::Accepted->value,
                 'responded_at' => now(),
             ]);
 
             // Add student as active member
             $member = TeamMember::create([
-                'team_id'    => $team->id,
+                'team_id' => $team->id,
                 'student_id' => $student->id,
-                'joined_at'  => now(),
+                'joined_at' => now(),
             ]);
 
             // Cancel any other pending invitations for this student
@@ -261,7 +260,7 @@ class TeamService
                 ->where('id', '!=', $invitation->id)
                 ->where('status', TeamInvitationStatus::Pending->value)
                 ->update([
-                    'status'       => TeamInvitationStatus::Cancelled->value,
+                    'status' => TeamInvitationStatus::Cancelled->value,
                     'responded_at' => now(),
                 ]);
 
@@ -269,7 +268,7 @@ class TeamService
             $newCount = $activeCount + 1;
             if ($newCount >= $team->team_size_limit) {
                 $team->update([
-                    'status'    => TeamStatus::Locked->value,
+                    'status' => TeamStatus::Locked->value,
                     'locked_at' => now(),
                 ]);
 
@@ -277,7 +276,7 @@ class TeamService
                 TeamInvitation::where('team_id', $team->id)
                     ->where('status', TeamInvitationStatus::Pending->value)
                     ->update([
-                        'status'       => TeamInvitationStatus::Cancelled->value,
+                        'status' => TeamInvitationStatus::Cancelled->value,
                         'responded_at' => now(),
                     ]);
             }
@@ -288,7 +287,7 @@ class TeamService
                     'notifications.team_invitation_accepted',
                     [
                         'student_name' => $student->name,
-                        'team_name'    => $team->name ?? ('فريق #' . $team->id),
+                        'team_name' => $team->name ?? ('فريق #'.$team->id),
                     ]
                 );
             }
@@ -314,7 +313,7 @@ class TeamService
             }
 
             $invitation->update([
-                'status'       => TeamInvitationStatus::Rejected->value,
+                'status' => TeamInvitationStatus::Rejected->value,
                 'responded_at' => now(),
             ]);
 
@@ -324,7 +323,7 @@ class TeamService
                     'notifications.team_invitation_rejected',
                     [
                         'student_name' => $student->name,
-                        'team_name'    => $invitation->team->name ?? ('فريق #' . $invitation->team->id),
+                        'team_name' => $invitation->team->name ?? ('فريق #'.$invitation->team->id),
                     ]
                 );
             }
@@ -345,7 +344,7 @@ class TeamService
                 ->firstOrFail();
 
             if ($invitation->team->leader_id !== $leader->id) {
-                throw new NotTeamLeaderException();
+                throw new NotTeamLeaderException;
             }
 
             if ($invitation->status !== TeamInvitationStatus::Pending->value) {
@@ -353,7 +352,7 @@ class TeamService
             }
 
             $invitation->update([
-                'status'       => TeamInvitationStatus::Cancelled->value,
+                'status' => TeamInvitationStatus::Cancelled->value,
                 'responded_at' => now(),
             ]);
 
@@ -370,11 +369,11 @@ class TeamService
             $team = Team::where('id', $teamId)->lockForUpdate()->firstOrFail();
 
             if ($team->leader_id !== $leader->id) {
-                throw new NotTeamLeaderException();
+                throw new NotTeamLeaderException;
             }
 
             if ($team->status !== TeamStatus::Forming->value) {
-                throw new TeamLockedException();
+                throw new TeamLockedException;
             }
 
             if ($memberStudentId === $leader->id) {
@@ -423,7 +422,7 @@ class TeamService
                 } else {
                     $team->update([
                         'leader_id' => null,
-                        'status'    => TeamStatus::Closed->value,
+                        'status' => TeamStatus::Closed->value,
                         'closed_at' => now(),
                     ]);
                 }
@@ -484,11 +483,11 @@ class TeamService
             }
 
             $request = IncompleteLockRequest::create([
-                'team_id'       => $team->id,
+                'team_id' => $team->id,
                 'supervisor_id' => $profile->id,
-                'requested_by'  => $supervisorUser->id,
-                'reason'        => $reason,
-                'status'        => 'pending',
+                'requested_by' => $supervisorUser->id,
+                'reason' => $reason,
+                'status' => 'pending',
             ]);
 
             AuditLogService::log(
@@ -524,22 +523,22 @@ class TeamService
             $oldStatus = $team->status;
 
             $team->update([
-                'status'    => TeamStatus::Locked->value,
+                'status' => TeamStatus::Locked->value,
                 'locked_at' => now(),
             ]);
 
             TeamInvitation::where('team_id', $team->id)
                 ->where('status', TeamInvitationStatus::Pending->value)
                 ->update([
-                    'status'       => TeamInvitationStatus::Cancelled->value,
+                    'status' => TeamInvitationStatus::Cancelled->value,
                     'responded_at' => now(),
                 ]);
 
             $request->update([
-                'status'      => 'approved',
+                'status' => 'approved',
                 'reviewed_by' => $coordinator->id,
                 'reviewed_at' => now(),
-                'notes'       => $notes,
+                'notes' => $notes,
             ]);
 
             AuditLogService::log(
@@ -571,10 +570,10 @@ class TeamService
             }
 
             $request->update([
-                'status'      => 'rejected',
+                'status' => 'rejected',
                 'reviewed_by' => $coordinator->id,
                 'reviewed_at' => now(),
-                'notes'       => $notes,
+                'notes' => $notes,
             ]);
 
             AuditLogService::log(
@@ -605,7 +604,7 @@ class TeamService
             $oldStatus = $team->status;
 
             $team->update([
-                'status'    => TeamStatus::Forming->value,
+                'status' => TeamStatus::Forming->value,
                 'locked_at' => null,
             ]);
 
@@ -640,14 +639,14 @@ class TeamService
                 $memberCount = TeamMember::where('team_id', $team->id)->whereNull('left_at')->count();
                 if ($memberCount > 0) {
                     $team->update([
-                        'status'    => TeamStatus::Locked->value,
+                        'status' => TeamStatus::Locked->value,
                         'locked_at' => now(),
                     ]);
 
                     TeamInvitation::where('team_id', $team->id)
                         ->where('status', TeamInvitationStatus::Pending->value)
                         ->update([
-                            'status'       => TeamInvitationStatus::Cancelled->value,
+                            'status' => TeamInvitationStatus::Cancelled->value,
                             'responded_at' => now(),
                         ]);
 
@@ -667,8 +666,8 @@ class TeamService
 
             return [
                 'supervisor_id' => $supervisorProfileId,
-                'locked_count'  => $lockedCount,
-                'team_ids'      => $lockedTeamIds,
+                'locked_count' => $lockedCount,
+                'team_ids' => $lockedTeamIds,
             ];
         });
     }
@@ -711,28 +710,28 @@ class TeamService
             }
 
             $member = TeamMember::create([
-                'team_id'    => $team->id,
+                'team_id' => $team->id,
                 'student_id' => $studentId,
-                'joined_at'  => now(),
+                'joined_at' => now(),
             ]);
 
             TeamInvitation::where('invited_student_id', $studentId)
                 ->where('status', TeamInvitationStatus::Pending->value)
                 ->update([
-                    'status'       => TeamInvitationStatus::Cancelled->value,
+                    'status' => TeamInvitationStatus::Cancelled->value,
                     'responded_at' => now(),
                 ]);
 
             if ($team->status === TeamStatus::Forming->value && ($activeCount + 1) >= $team->team_size_limit) {
                 $team->update([
-                    'status'    => TeamStatus::Locked->value,
+                    'status' => TeamStatus::Locked->value,
                     'locked_at' => now(),
                 ]);
 
                 TeamInvitation::where('team_id', $team->id)
                     ->where('status', TeamInvitationStatus::Pending->value)
                     ->update([
-                        'status'       => TeamInvitationStatus::Cancelled->value,
+                        'status' => TeamInvitationStatus::Cancelled->value,
                         'responded_at' => now(),
                     ]);
             }
@@ -820,25 +819,25 @@ class TeamService
             if (! isset($grouped[$supId])) {
                 $grouped[$supId] = [
                     'supervisor' => [
-                        'id'         => $reg->supervisor?->id,
-                        'name'       => $reg->supervisor?->user?->name,
+                        'id' => $reg->supervisor?->id,
+                        'name' => $reg->supervisor?->user?->name,
                         'department' => $reg->supervisor?->user?->department?->name,
                     ],
-                    'count'    => 0,
+                    'count' => 0,
                     'students' => [],
                 ];
             }
 
             $grouped[$supId]['count']++;
             $grouped[$supId]['students'][] = [
-                'id'            => $reg->student->id,
-                'name'          => $reg->student->name,
-                'email'         => $reg->student->email,
+                'id' => $reg->student->id,
+                'name' => $reg->student->name,
+                'email' => $reg->student->email,
                 'university_id' => $reg->student->university_id,
-                'department'    => $reg->student->department?->name,
+                'department' => $reg->student->department?->name,
                 'registered_at' => $reg->registered_at,
-                'status'        => 'unassigned',
-                'status_label'  => 'معلّق — بلا فريق',
+                'status' => 'unassigned',
+                'status_label' => 'معلّق — بلا فريق',
             ];
         }
 
@@ -896,9 +895,9 @@ class TeamService
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhereHas('leader', function ($lq) use ($search) {
-                      $lq->where('name', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('leader', function ($lq) use ($search) {
+                        $lq->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 

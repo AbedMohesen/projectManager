@@ -37,17 +37,17 @@ class StageTemplateController extends Controller
         Gate::authorize('manageStageTemplates');
 
         $validated = $request->validate([
-            'faculty_id'       => 'required|exists:faculties,id',
-            'department_id'    => 'nullable|exists:departments,id',
+            'faculty_id' => 'required|exists:faculties,id',
+            'department_id' => 'nullable|exists:departments,id',
             'academic_term_id' => 'required|exists:academic_terms,id',
-            'name'             => 'required|string|max:255',
-            'evaluation_type'  => 'required|in:pass_fail,numeric',
-            'is_active'        => 'boolean',
-            'stages_data'      => 'nullable|array',
-            'stages_data.*.name'          => 'required|string|max:255',
-            'stages_data.*.description'   => 'nullable|string',
+            'name' => 'required|string|max:255',
+            'evaluation_type' => 'required|in:pass_fail,numeric',
+            'is_active' => 'boolean',
+            'stages_data' => 'nullable|array',
+            'stages_data.*.name' => 'required|string|max:255',
+            'stages_data.*.description' => 'nullable|string',
             'stages_data.*.relative_days' => 'nullable|integer|min:1',
-            'stages_data.*.weight'        => 'nullable|numeric|min:0|max:100',
+            'stages_data.*.weight' => 'nullable|numeric|min:0|max:100',
             'stages_data.*.evaluation_type' => 'nullable|in:pass_fail,numeric',
         ]);
 
@@ -55,7 +55,7 @@ class StageTemplateController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء قالب المراحل بنجاح.',
-            'data'    => $template,
+            'data' => $template,
         ], 201);
     }
 
@@ -80,12 +80,12 @@ class StageTemplateController extends Controller
         Gate::authorize('manageStageTemplates');
 
         $validated = $request->validate([
-            'name'             => 'sometimes|string|max:255',
-            'evaluation_type'  => 'sometimes|in:pass_fail,numeric',
-            'is_active'        => 'sometimes|boolean',
-            'stages_data'      => 'nullable|array',
-            'department_id'    => 'nullable|exists:departments,id',
-            'faculty_id'       => 'sometimes|exists:faculties,id',
+            'name' => 'sometimes|string|max:255',
+            'evaluation_type' => 'sometimes|in:pass_fail,numeric',
+            'is_active' => 'sometimes|boolean',
+            'stages_data' => 'nullable|array',
+            'department_id' => 'nullable|exists:departments,id',
+            'faculty_id' => 'sometimes|exists:faculties,id',
             'academic_term_id' => 'sometimes|exists:academic_terms,id',
         ]);
 
@@ -93,7 +93,7 @@ class StageTemplateController extends Controller
 
         return response()->json([
             'message' => 'تم تحديث قالب المراحل بنجاح.',
-            'data'    => $template,
+            'data' => $template,
         ]);
     }
 
@@ -128,7 +128,7 @@ class StageTemplateController extends Controller
 
         return response()->json([
             'message' => 'تم تطبيق قالب المراحل على الفريق بنجاح.',
-            'data'    => $stages,
+            'data' => $stages,
         ]);
     }
 }

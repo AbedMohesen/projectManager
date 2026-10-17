@@ -24,7 +24,7 @@ class TagController extends Controller
         $query = Tag::query()->withCount('supervisorProfiles');
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->input('search') . '%');
+            $query->where('name', 'like', '%'.$request->input('search').'%');
         }
 
         $tags = $query->orderBy('name')->get();
@@ -44,7 +44,7 @@ class TagController extends Controller
         $tag = Tag::firstOrCreate(['name' => trim($request->validated('name'))]);
 
         return response()->json([
-            'data'    => new TagResource($tag),
+            'data' => new TagResource($tag),
             'message' => 'تم حفظ الوسم بنجاح.',
         ], 201);
     }

@@ -13,6 +13,7 @@ use App\Models\Team;
 use App\Services\TeamService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 
 class TeamController extends Controller
@@ -44,7 +45,7 @@ class TeamController extends Controller
 
             return response()->json([
                 'message' => 'تم إنشاء الفريق وتعيينك قائداً بنجاح.',
-                'data'    => new TeamResource($team),
+                'data' => new TeamResource($team),
             ], 201);
         } catch (NotRegisteredWithSupervisorException|AlreadyInTeamException $e) {
             return response()->json([
@@ -52,7 +53,7 @@ class TeamController extends Controller
             ], 422);
         } catch (\Throwable $e) {
             return response()->json([
-                'message' => 'حدث خطأ أثناء إنشاء الفريق: ' . $e->getMessage(),
+                'message' => 'حدث خطأ أثناء إنشاء الفريق: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -135,7 +136,7 @@ class TeamController extends Controller
      */
     public function requestIncompleteLock(Request $request, int $id): JsonResponse
     {
-        \Illuminate\Support\Facades\Gate::authorize('requestIncompleteLock');
+        Gate::authorize('requestIncompleteLock');
 
         $validated = $request->validate([
             'reason' => 'nullable|string|max:500',
@@ -150,7 +151,7 @@ class TeamController extends Controller
 
             return response()->json([
                 'message' => 'تم إرسال طلب قفل الفريق الناقص بنجاح للمنسق للمراجعة.',
-                'data'    => $lockRequest,
+                'data' => $lockRequest,
             ]);
         } catch (TeamLockedException|InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);

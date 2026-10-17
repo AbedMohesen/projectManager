@@ -10,12 +10,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * PreapprovedStudentId model — admin-uploaded whitelist for student registration.
  * Source: Database Schema §13, FR-04أ, FR-34.
  *
- * @property int         $id
- * @property string      $university_id
- * @property int         $faculty_id
- * @property int|null    $department_id
- * @property int         $academic_term_id
- * @property int         $uploaded_by
+ * @property int $id
+ * @property string $university_id
+ * @property int $faculty_id
+ * @property int|null $department_id
+ * @property int $academic_term_id
+ * @property int $uploaded_by
  */
 class PreapprovedStudentId extends Model
 {

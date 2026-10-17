@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,10 +14,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $team_id
  * @property int $student_id
- * @property \Carbon\Carbon $joined_at
- * @property \Carbon\Carbon|null $left_at
- * @property \Carbon\Carbon $created_at
- * @property \Carbon\Carbon $updated_at
+ * @property Carbon $joined_at
+ * @property Carbon|null $left_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 class TeamMember extends Model
 {
@@ -31,7 +32,7 @@ class TeamMember extends Model
 
     protected $casts = [
         'joined_at' => 'datetime',
-        'left_at'   => 'datetime',
+        'left_at' => 'datetime',
     ];
 
     public function team(): BelongsTo

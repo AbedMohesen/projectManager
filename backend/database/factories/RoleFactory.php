@@ -18,7 +18,7 @@ class RoleFactory extends Factory
         $scope = $this->faker->randomElement(UserRoleScope::cases());
 
         return [
-            'name'         => $scope->value,
+            'name' => $scope->value,
             'display_name' => $scope->displayName(),
         ];
     }
@@ -29,7 +29,7 @@ class RoleFactory extends Factory
     public function student(): static
     {
         return $this->state([
-            'name'         => UserRoleScope::Student->value,
+            'name' => UserRoleScope::Student->value,
             'display_name' => UserRoleScope::Student->displayName(),
         ]);
     }
@@ -40,7 +40,7 @@ class RoleFactory extends Factory
     public function supervisor(): static
     {
         return $this->state([
-            'name'         => UserRoleScope::Supervisor->value,
+            'name' => UserRoleScope::Supervisor->value,
             'display_name' => UserRoleScope::Supervisor->displayName(),
         ]);
     }
@@ -51,7 +51,7 @@ class RoleFactory extends Factory
     public function admin(): static
     {
         return $this->state([
-            'name'         => UserRoleScope::Admin->value,
+            'name' => UserRoleScope::Admin->value,
             'display_name' => UserRoleScope::Admin->displayName(),
         ]);
     }

@@ -57,13 +57,13 @@ class StageService
     {
         return DB::transaction(function () use ($coordinator, $data) {
             $template = StageTemplate::create([
-                'faculty_id'       => $data['faculty_id'],
-                'department_id'    => $data['department_id'] ?? null,
+                'faculty_id' => $data['faculty_id'],
+                'department_id' => $data['department_id'] ?? null,
                 'academic_term_id' => $data['academic_term_id'],
-                'name'             => $data['name'],
-                'evaluation_type'  => $data['evaluation_type'] ?? EvaluationType::PassFail->value,
-                'is_active'        => $data['is_active'] ?? true,
-                'stages_data'      => $data['stages_data'] ?? [],
+                'name' => $data['name'],
+                'evaluation_type' => $data['evaluation_type'] ?? EvaluationType::PassFail->value,
+                'is_active' => $data['is_active'] ?? true,
+                'stages_data' => $data['stages_data'] ?? [],
             ]);
 
             AuditLogService::log(
@@ -89,12 +89,12 @@ class StageService
             $oldValues = $template->toArray();
 
             $template->update(array_filter([
-                'name'             => $data['name'] ?? $template->name,
-                'evaluation_type'  => $data['evaluation_type'] ?? $template->evaluation_type,
-                'is_active'        => isset($data['is_active']) ? $data['is_active'] : $template->is_active,
-                'stages_data'      => $data['stages_data'] ?? $template->stages_data,
-                'department_id'    => array_key_exists('department_id', $data) ? $data['department_id'] : $template->department_id,
-                'faculty_id'       => $data['faculty_id'] ?? $template->faculty_id,
+                'name' => $data['name'] ?? $template->name,
+                'evaluation_type' => $data['evaluation_type'] ?? $template->evaluation_type,
+                'is_active' => isset($data['is_active']) ? $data['is_active'] : $template->is_active,
+                'stages_data' => $data['stages_data'] ?? $template->stages_data,
+                'department_id' => array_key_exists('department_id', $data) ? $data['department_id'] : $template->department_id,
+                'faculty_id' => $data['faculty_id'] ?? $template->faculty_id,
                 'academic_term_id' => $data['academic_term_id'] ?? $template->academic_term_id,
             ], fn ($val) => $val !== null));
 
@@ -154,24 +154,24 @@ class StageService
                 // If template has no JSON stages_data, create standard initial stage
                 $blueprintStages = [
                     [
-                        'name'            => 'المرحلة الأولى: وثيقة متطلبات المشروع والتصميم',
-                        'description'     => 'تسليم المخططات المعمارية ووثيقة مواصفات المتطلبات.',
-                        'relative_days'   => 30,
-                        'weight'          => $template->evaluation_type === EvaluationType::Numeric ? 30.0 : null,
+                        'name' => 'المرحلة الأولى: وثيقة متطلبات المشروع والتصميم',
+                        'description' => 'تسليم المخططات المعمارية ووثيقة مواصفات المتطلبات.',
+                        'relative_days' => 30,
+                        'weight' => $template->evaluation_type === EvaluationType::Numeric ? 30.0 : null,
                         'evaluation_type' => $template->evaluation_type->value ?? 'pass_fail',
                     ],
                     [
-                        'name'            => 'المرحلة الثانية: النموذج الأولي والتنفيذ النصفي',
-                        'description'     => 'تسليم النسخة التجريبية الأولى والواجهات البرمجية.',
-                        'relative_days'   => 60,
-                        'weight'          => $template->evaluation_type === EvaluationType::Numeric ? 35.0 : null,
+                        'name' => 'المرحلة الثانية: النموذج الأولي والتنفيذ النصفي',
+                        'description' => 'تسليم النسخة التجريبية الأولى والواجهات البرمجية.',
+                        'relative_days' => 60,
+                        'weight' => $template->evaluation_type === EvaluationType::Numeric ? 35.0 : null,
                         'evaluation_type' => $template->evaluation_type->value ?? 'pass_fail',
                     ],
                     [
-                        'name'            => 'المرحلة النهائية: التسليم الختامي والمناقشة',
-                        'description'     => 'تسليم التقرير النهائي، الكود المصدري، وعرض المشروع.',
-                        'relative_days'   => 90,
-                        'weight'          => $template->evaluation_type === EvaluationType::Numeric ? 35.0 : null,
+                        'name' => 'المرحلة النهائية: التسليم الختامي والمناقشة',
+                        'description' => 'تسليم التقرير النهائي، الكود المصدري، وعرض المشروع.',
+                        'relative_days' => 90,
+                        'weight' => $template->evaluation_type === EvaluationType::Numeric ? 35.0 : null,
                         'evaluation_type' => $template->evaluation_type->value ?? 'pass_fail',
                     ],
                 ];
@@ -186,13 +186,13 @@ class StageService
 
                 $stage = Stage::create([
                     'stage_template_id' => $template->id,
-                    'team_id'           => $team->id,
-                    'name'              => $blueprint['name'],
-                    'description'       => $blueprint['description'] ?? null,
-                    'due_at'            => $dueAt,
-                    'weight'            => $blueprint['weight'] ?? null,
-                    'evaluation_type'   => $blueprint['evaluation_type'] ?? $template->evaluation_type->value,
-                    'is_locked'         => false,
+                    'team_id' => $team->id,
+                    'name' => $blueprint['name'],
+                    'description' => $blueprint['description'] ?? null,
+                    'due_at' => $dueAt,
+                    'weight' => $blueprint['weight'] ?? null,
+                    'evaluation_type' => $blueprint['evaluation_type'] ?? $template->evaluation_type->value,
+                    'is_locked' => false,
                 ]);
 
                 $createdStages[] = $stage;
@@ -248,10 +248,10 @@ class StageService
             $oldValues = $stage->toArray();
 
             $stage->update(array_filter([
-                'name'            => $data['name'] ?? $stage->name,
-                'description'     => array_key_exists('description', $data) ? $data['description'] : $stage->description,
-                'due_at'          => isset($data['due_at']) ? Carbon::parse($data['due_at']) : $stage->due_at,
-                'weight'          => array_key_exists('weight', $data) ? $data['weight'] : $stage->weight,
+                'name' => $data['name'] ?? $stage->name,
+                'description' => array_key_exists('description', $data) ? $data['description'] : $stage->description,
+                'due_at' => isset($data['due_at']) ? Carbon::parse($data['due_at']) : $stage->due_at,
+                'weight' => array_key_exists('weight', $data) ? $data['weight'] : $stage->weight,
                 'evaluation_type' => $data['evaluation_type'] ?? $stage->evaluation_type,
             ], fn ($v) => $v !== null));
 
@@ -286,12 +286,12 @@ class StageService
             }
 
             $extension = StageDeadlineExtension::create([
-                'stage_id'    => $stage->id,
-                'old_due_at'  => $oldDueAt,
-                'new_due_at'  => $newDueCarbon,
+                'stage_id' => $stage->id,
+                'old_due_at' => $oldDueAt,
+                'new_due_at' => $newDueCarbon,
                 'extended_by' => $coordinator->id,
-                'reason'      => $reason,
-                'created_at'  => now(),
+                'reason' => $reason,
+                'created_at' => now(),
             ]);
 
             $stage->update([

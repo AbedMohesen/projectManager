@@ -31,7 +31,7 @@ class SubmissionRevisionRequestController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء طلب التعديل وإشعار الفريق بنجاح.',
-            'data'    => $revisionRequest,
+            'data' => $revisionRequest,
         ], 201);
     }
 
@@ -67,7 +67,7 @@ class SubmissionRevisionRequestController extends Controller
 
         return response()->json([
             'message' => 'تم إلغاء طلب التعديل بنجاح.',
-            'data'    => $revisionRequest,
+            'data' => $revisionRequest,
         ]);
     }
 }

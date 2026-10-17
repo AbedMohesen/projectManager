@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\UserRoleScope;
 use App\Enums\UserStatus;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,22 +18,22 @@ use Laravel\Sanctum\HasApiTokens;
  * User model — the central identity entity of the platform.
  * Source: Database Schema §12.
  *
- * @property int             $id
- * @property int             $role_id
- * @property int             $faculty_id
- * @property int|null        $department_id       NULL for admin/coordinator
- * @property string|null     $university_id        Partial UNIQUE (active, non-null)
- * @property string          $university_email
- * @property string          $name
- * @property string          $password
- * @property UserStatus      $status              Backed ENUM cast
- * @property \Carbon\Carbon|null $email_verified_at
- * @property \Carbon\Carbon|null $last_login_at
- * @property \Carbon\Carbon|null $last_activity_at
- * @property string|null     $remember_token
- * @property \Carbon\Carbon  $created_at
- * @property \Carbon\Carbon  $updated_at
- * @property \Carbon\Carbon|null $deleted_at
+ * @property int $id
+ * @property int $role_id
+ * @property int $faculty_id
+ * @property int|null $department_id NULL for admin/coordinator
+ * @property string|null $university_id Partial UNIQUE (active, non-null)
+ * @property string $university_email
+ * @property string $name
+ * @property string $password
+ * @property UserStatus $status Backed ENUM cast
+ * @property Carbon|null $email_verified_at
+ * @property Carbon|null $last_login_at
+ * @property Carbon|null $last_activity_at
+ * @property string|null $remember_token
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ * @property Carbon|null $deleted_at
  */
 class User extends Authenticatable
 {
@@ -65,11 +66,11 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'status'            => UserStatus::class,
+            'status' => UserStatus::class,
             'email_verified_at' => 'datetime',
-            'last_login_at'     => 'datetime',
-            'last_activity_at'  => 'datetime',
-            'password'          => 'hashed',
+            'last_login_at' => 'datetime',
+            'last_activity_at' => 'datetime',
+            'password' => 'hashed',
         ];
     }
 
@@ -138,6 +139,11 @@ class User extends Authenticatable
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+
+    public function sentMessages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'sender_id');
     }
 
     // ─── Helper Methods ───────────────────────────────────────────────────────

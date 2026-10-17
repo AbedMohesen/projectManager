@@ -19,10 +19,7 @@ class NotificationService
      * Send a new real-time notification to a user with translation key and parameters.
      * Enforces FR-32d (translation_key + variables JSONB) and FR-32a (WebSocket broadcast).
      *
-     * @param User|int $recipient
-     * @param string $translationKey
-     * @param array<string, mixed> $variables
-     * @return Notification
+     * @param  array<string, mixed>  $variables
      */
     public function send(User|int $recipient, string $translationKey, array $variables = []): Notification
     {
@@ -50,10 +47,7 @@ class NotificationService
     /**
      * Get paginated notifications for a specific user.
      *
-     * @param int $userId
-     * @param string|null $status 'unread' | 'read' | null (all)
-     * @param int $perPage
-     * @return LengthAwarePaginator
+     * @param  string|null  $status  'unread' | 'read' | null (all)
      */
     public function getUserNotifications(int $userId, ?string $status = null, int $perPage = 15): LengthAwarePaginator
     {
@@ -70,9 +64,6 @@ class NotificationService
 
     /**
      * Get unread notifications count for a user.
-     *
-     * @param int $userId
-     * @return int
      */
     public function getUnreadCount(int $userId): int
     {
@@ -81,20 +72,17 @@ class NotificationService
 
     /**
      * Mark a single notification as read.
-     *
-     * @param Notification $notification
-     * @return Notification
      */
     public function markAsRead(Notification $notification): Notification
     {
         $notification->markAsRead();
+
         return $notification->fresh();
     }
 
     /**
      * Mark all unread notifications as read for a user.
      *
-     * @param int $userId
      * @return int Number of updated notifications
      */
     public function markAllAsRead(int $userId): int
@@ -107,9 +95,6 @@ class NotificationService
 
     /**
      * Delete a notification.
-     *
-     * @param Notification $notification
-     * @return bool
      */
     public function delete(Notification $notification): bool
     {

@@ -26,10 +26,10 @@ class Stage extends Model
     ];
 
     protected $casts = [
-        'due_at'          => 'datetime',
-        'locked_at'       => 'datetime',
-        'weight'          => 'decimal:2',
-        'is_locked'       => 'boolean',
+        'due_at' => 'datetime',
+        'locked_at' => 'datetime',
+        'weight' => 'decimal:2',
+        'is_locked' => 'boolean',
         'evaluation_type' => EvaluationType::class,
     ];
 

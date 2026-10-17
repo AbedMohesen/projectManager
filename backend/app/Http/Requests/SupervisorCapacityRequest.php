@@ -22,7 +22,7 @@ class SupervisorCapacityRequest extends FormRequest
     {
         return [
             'capacity.required' => 'قيمة السعة مطلوبة.',
-            'capacity.min'      => 'يجب أن تكون السعة أكبر من صفر.',
+            'capacity.min' => 'يجب أن تكون السعة أكبر من صفر.',
         ];
     }
 }

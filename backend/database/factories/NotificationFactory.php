@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Notification>
+ * @extends Factory<Notification>
  */
 class NotificationFactory extends Factory
 {
@@ -21,7 +21,7 @@ class NotificationFactory extends Factory
             'user_id' => User::factory(),
             'translation_key' => 'notifications.team_invitation',
             'variables' => [
-                'team_name' => 'فريق ' . fake()->company(),
+                'team_name' => 'فريق '.fake()->company(),
                 'inviter_name' => fake()->name(),
             ],
             'read_at' => null,

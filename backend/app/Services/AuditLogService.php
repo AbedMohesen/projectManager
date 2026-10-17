@@ -21,15 +21,15 @@ class AuditLogService
         ?string $userAgent = null
     ): AuditLog {
         return AuditLog::create([
-            'actor_id'    => $actorId,
-            'action'      => $action,
+            'actor_id' => $actorId,
+            'action' => $action,
             'entity_type' => $entityType,
-            'entity_id'   => (string) $entityId,
-            'old_value'   => $oldValue,
-            'new_value'   => $newValue,
-            'ip_address'  => $ipAddress ?? Request::ip(),
-            'user_agent'  => $userAgent ?? Request::userAgent(),
-            'created_at'  => now(),
+            'entity_id' => (string) $entityId,
+            'old_value' => $oldValue,
+            'new_value' => $newValue,
+            'ip_address' => $ipAddress ?? Request::ip(),
+            'user_agent' => $userAgent ?? Request::userAgent(),
+            'created_at' => now(),
         ]);
     }
 }

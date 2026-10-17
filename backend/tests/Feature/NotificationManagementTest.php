@@ -25,17 +25,22 @@ class NotificationManagementTest extends TestCase
     use RefreshDatabase;
 
     protected User $student;
+
     protected User $leader;
+
     protected User $otherStudent;
+
     protected User $supervisorUser;
+
     protected SupervisorProfile $supervisorProfile;
+
     protected AcademicTerm $term;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $studentRole    = Role::firstOrCreate(['name' => UserRoleScope::Student->value], ['display_name' => 'Student']);
+        $studentRole = Role::firstOrCreate(['name' => UserRoleScope::Student->value], ['display_name' => 'Student']);
         $supervisorRole = Role::firstOrCreate(['name' => UserRoleScope::Supervisor->value], ['display_name' => 'Supervisor']);
 
         $faculty = Faculty::create(['name' => 'كلية الهندسة', 'code' => 'ENG', 'is_active' => true]);
@@ -43,43 +48,43 @@ class NotificationManagementTest extends TestCase
 
         $this->term = AcademicTerm::create([
             'faculty_id' => $faculty->id,
-            'name'       => 'خريف 2026',
-            'code'       => 'FALL2026',
-            'starts_at'  => Carbon::now()->subMonth(),
-            'ends_at'    => Carbon::now()->addMonths(4),
-            'is_active'  => true,
+            'name' => 'خريف 2026',
+            'code' => 'FALL2026',
+            'starts_at' => Carbon::now()->subMonth(),
+            'ends_at' => Carbon::now()->addMonths(4),
+            'is_active' => true,
         ]);
 
         $this->supervisorUser = User::factory()->create([
-            'role_id'          => $supervisorRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'university_email' => 'supervisor@iugaza.edu.ps',
         ]);
         $this->supervisorProfile = SupervisorProfile::create([
-            'user_id'          => $this->supervisorUser->id,
-            'capacity'         => 5,
-            'is_accepting'     => true,
+            'user_id' => $this->supervisorUser->id,
+            'capacity' => 5,
+            'is_accepting' => true,
         ]);
 
         $this->student = User::factory()->create([
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'university_email' => 'student1@iugaza.edu.ps',
         ]);
 
         $this->leader = User::factory()->create([
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'university_email' => 'leader@iugaza.edu.ps',
         ]);
 
         $this->otherStudent = User::factory()->create([
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'university_email' => 'student2@iugaza.edu.ps',
         ]);
     }
@@ -238,13 +243,14 @@ class NotificationManagementTest extends TestCase
 
         Event::assertDispatched(NotificationSent::class, function ($event) use ($notification) {
             $channels = array_map(fn ($c) => (string) $c, $event->broadcastOn());
+
             return $event->notification->id === $notification->id &&
-                   in_array('private-App.Models.User.' . $this->student->id, $channels);
+                   in_array('private-App.Models.User.'.$this->student->id, $channels);
         });
 
         $this->assertDatabaseHas('notifications', [
-            'id'              => $notification->id,
-            'user_id'         => $this->student->id,
+            'id' => $notification->id,
+            'user_id' => $this->student->id,
             'translation_key' => 'notifications.new_message',
         ]);
     }
@@ -253,33 +259,33 @@ class NotificationManagementTest extends TestCase
     {
         // Setup registration for leader & student
         SupervisorRegistration::create([
-            'student_id'        => $this->leader->id,
-            'supervisor_id'     => $this->supervisorProfile->id,
-            'academic_term_id'  => $this->term->id,
-            'status'            => 'active',
-            'registered_at'     => now(),
+            'student_id' => $this->leader->id,
+            'supervisor_id' => $this->supervisorProfile->id,
+            'academic_term_id' => $this->term->id,
+            'status' => 'active',
+            'registered_at' => now(),
         ]);
         SupervisorRegistration::create([
-            'student_id'        => $this->student->id,
-            'supervisor_id'     => $this->supervisorProfile->id,
-            'academic_term_id'  => $this->term->id,
-            'status'            => 'active',
-            'registered_at'     => now(),
+            'student_id' => $this->student->id,
+            'supervisor_id' => $this->supervisorProfile->id,
+            'academic_term_id' => $this->term->id,
+            'status' => 'active',
+            'registered_at' => now(),
         ]);
 
         $team = Team::create([
             'academic_term_id' => $this->term->id,
-            'supervisor_id'    => $this->supervisorProfile->id,
-            'leader_id'        => $this->leader->id,
-            'name'             => 'فريق الذكاء الاصطناعي',
-            'team_size_limit'  => 3,
-            'status'           => 'forming',
+            'supervisor_id' => $this->supervisorProfile->id,
+            'leader_id' => $this->leader->id,
+            'name' => 'فريق الذكاء الاصطناعي',
+            'team_size_limit' => 3,
+            'status' => 'forming',
         ]);
 
         TeamMember::create([
-            'team_id'    => $team->id,
+            'team_id' => $team->id,
             'student_id' => $this->leader->id,
-            'joined_at'  => now(),
+            'joined_at' => now(),
         ]);
 
         // Leader invites student
@@ -292,7 +298,7 @@ class NotificationManagementTest extends TestCase
 
         // Student must have received notification
         $this->assertDatabaseHas('notifications', [
-            'user_id'         => $this->student->id,
+            'user_id' => $this->student->id,
             'translation_key' => 'notifications.team_invitation',
         ]);
     }

@@ -32,11 +32,17 @@ class SubmissionManagementTest extends TestCase
     use RefreshDatabase;
 
     protected User $student;
+
     protected User $otherStudent;
+
     protected User $supervisorUser;
+
     protected SupervisorProfile $supervisorProfile;
+
     protected User $coordinator;
+
     protected Team $team;
+
     protected Stage $stage;
 
     protected function setUp(): void
@@ -53,81 +59,81 @@ class SubmissionManagementTest extends TestCase
         $department = Department::create(['faculty_id' => $faculty->id, 'name' => 'هندسة البرمجيات', 'code' => 'SE', 'is_active' => true]);
         $term = AcademicTerm::create([
             'faculty_id' => $faculty->id,
-            'name'       => 'خريف 2026',
-            'code'       => 'FALL2026',
-            'starts_at'  => Carbon::now()->subMonth(),
-            'ends_at'    => Carbon::now()->addMonths(4),
-            'is_active'  => true,
+            'name' => 'خريف 2026',
+            'code' => 'FALL2026',
+            'starts_at' => Carbon::now()->subMonth(),
+            'ends_at' => Carbon::now()->addMonths(4),
+            'is_active' => true,
         ]);
 
         $this->coordinator = User::factory()->create([
-            'role_id'       => $coordRole->id,
-            'faculty_id'    => $faculty->id,
+            'role_id' => $coordRole->id,
+            'faculty_id' => $faculty->id,
             'department_id' => $department->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
 
         $this->supervisorUser = User::factory()->create([
-            'role_id'       => $supervisorRole->id,
-            'faculty_id'    => $faculty->id,
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $faculty->id,
             'department_id' => $department->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
         $this->supervisorProfile = SupervisorProfile::create([
-            'user_id'                    => $this->supervisorUser->id,
-            'capacity'                   => 5,
+            'user_id' => $this->supervisorUser->id,
+            'capacity' => 5,
             'is_accepting_registrations' => true,
         ]);
 
         $this->student = User::factory()->create([
-            'role_id'       => $studentRole->id,
-            'faculty_id'    => $faculty->id,
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
             'department_id' => $department->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
 
         $this->otherStudent = User::factory()->create([
-            'role_id'       => $studentRole->id,
-            'faculty_id'    => $faculty->id,
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
             'department_id' => $department->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
 
         $this->team = Team::create([
             'academic_term_id' => $term->id,
-            'supervisor_id'    => $this->supervisorProfile->id,
-            'leader_id'        => $this->student->id,
-            'name'             => 'فريق الابتكار البرمجي',
-            'status'           => TeamStatus::Forming->value,
-            'team_size_limit'  => 5,
+            'supervisor_id' => $this->supervisorProfile->id,
+            'leader_id' => $this->student->id,
+            'name' => 'فريق الابتكار البرمجي',
+            'status' => TeamStatus::Forming->value,
+            'team_size_limit' => 5,
         ]);
 
         TeamMember::create([
-            'team_id'    => $this->team->id,
+            'team_id' => $this->team->id,
             'student_id' => $this->student->id,
-            'joined_at'  => now(),
+            'joined_at' => now(),
         ]);
 
         $template = StageTemplate::create([
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'academic_term_id' => $term->id,
-            'name'             => 'قالب المراحل القياسي',
-            'evaluation_type'  => EvaluationType::Numeric,
-            'stages_data'      => [],
-            'is_active'        => true,
-            'created_by'       => $this->coordinator->id,
+            'name' => 'قالب المراحل القياسي',
+            'evaluation_type' => EvaluationType::Numeric,
+            'stages_data' => [],
+            'is_active' => true,
+            'created_by' => $this->coordinator->id,
         ]);
 
         $this->stage = Stage::create([
             'stage_template_id' => $template->id,
-            'team_id'           => $this->team->id,
-            'name'              => 'مرحلة التحليل والمتطلبات',
-            'description'       => 'تسليم وثيقة المتطلبات SRS ومخططات النظام',
-            'due_at'            => Carbon::now()->addDays(7),
-            'weight'            => 15.00,
-            'evaluation_type'   => EvaluationType::Numeric,
-            'is_locked'         => false,
+            'team_id' => $this->team->id,
+            'name' => 'مرحلة التحليل والمتطلبات',
+            'description' => 'تسليم وثيقة المتطلبات SRS ومخططات النظام',
+            'due_at' => Carbon::now()->addDays(7),
+            'weight' => 15.00,
+            'evaluation_type' => EvaluationType::Numeric,
+            'is_locked' => false,
         ]);
     }
 
@@ -143,10 +149,10 @@ class SubmissionManagementTest extends TestCase
             ->assertJsonPath('data.is_late', false);
 
         $this->assertDatabaseHas('submissions', [
-            'stage_id'     => $this->stage->id,
-            'team_id'      => $this->team->id,
+            'stage_id' => $this->stage->id,
+            'team_id' => $this->team->id,
             'submitted_by' => $this->student->id,
-            'is_late'      => false,
+            'is_late' => false,
         ]);
     }
 
@@ -219,20 +225,20 @@ class SubmissionManagementTest extends TestCase
 
         $this->assertDatabaseHas('submissions', [
             'stage_id' => $this->stage->id,
-            'is_late'  => true,
+            'is_late' => true,
         ]);
     }
 
     public function test_second_submission_creates_latest_version_enforcing_fr22(): void
     {
         // 1. Initial submission (Version 1 - original)
-        $pdf1 = UploadedFile::fake()->createWithContent('v1.pdf', "%PDF-1.4 initial content %%EOF");
+        $pdf1 = UploadedFile::fake()->createWithContent('v1.pdf', '%PDF-1.4 initial content %%EOF');
         $this->actingAs($this->student, 'sanctum')->post("/api/v1/stages/{$this->stage->id}/submissions", [
             'file' => $pdf1,
         ])->assertStatus(201);
 
         // 2. Revised submission (Version 2 - latest)
-        $pdf2 = UploadedFile::fake()->createWithContent('v2_revised.pdf', "%PDF-1.4 revised content %%EOF");
+        $pdf2 = UploadedFile::fake()->createWithContent('v2_revised.pdf', '%PDF-1.4 revised content %%EOF');
         $this->actingAs($this->student, 'sanctum')->post("/api/v1/stages/{$this->stage->id}/submissions", [
             'file' => $pdf2,
         ])->assertStatus(201);
@@ -251,13 +257,13 @@ class SubmissionManagementTest extends TestCase
     public function test_third_submission_enforces_two_version_limit_and_dispatches_storage_purge_job_enforcing_fr22_and_fr22a(): void
     {
         // 1. Upload Version 1 (original)
-        $pdf1 = UploadedFile::fake()->createWithContent('v1.pdf', "%PDF-1.4 v1 %%EOF");
+        $pdf1 = UploadedFile::fake()->createWithContent('v1.pdf', '%PDF-1.4 v1 %%EOF');
         $this->actingAs($this->student, 'sanctum')->post("/api/v1/stages/{$this->stage->id}/submissions", [
             'file' => $pdf1,
         ])->assertStatus(201);
 
         // 2. Upload Version 2 (first latest)
-        $pdf2 = UploadedFile::fake()->createWithContent('v2.pdf', "%PDF-1.4 v2 %%EOF");
+        $pdf2 = UploadedFile::fake()->createWithContent('v2.pdf', '%PDF-1.4 v2 %%EOF');
         $this->actingAs($this->student, 'sanctum')->post("/api/v1/stages/{$this->stage->id}/submissions", [
             'file' => $pdf2,
         ])->assertStatus(201);
@@ -266,7 +272,7 @@ class SubmissionManagementTest extends TestCase
         $this->assertNotNull($v2);
 
         // 3. Upload Version 3 (replaces Version 2 as latest)
-        $pdf3 = UploadedFile::fake()->createWithContent('v3_final.pdf', "%PDF-1.4 v3 final %%EOF");
+        $pdf3 = UploadedFile::fake()->createWithContent('v3_final.pdf', '%PDF-1.4 v3 final %%EOF');
         $this->actingAs($this->student, 'sanctum')->post("/api/v1/stages/{$this->stage->id}/submissions", [
             'file' => $pdf3,
         ])->assertStatus(201);
@@ -310,7 +316,7 @@ class SubmissionManagementTest extends TestCase
 
     public function test_authorized_users_can_download_submission_version_enforcing_fr21b_and_fr23a(): void
     {
-        $pdf = UploadedFile::fake()->createWithContent('deliverable.pdf', "%PDF-1.4 test download %%EOF");
+        $pdf = UploadedFile::fake()->createWithContent('deliverable.pdf', '%PDF-1.4 test download %%EOF');
         $this->actingAs($this->student, 'sanctum')->post("/api/v1/stages/{$this->stage->id}/submissions", [
             'file' => $pdf,
         ])->assertStatus(201);

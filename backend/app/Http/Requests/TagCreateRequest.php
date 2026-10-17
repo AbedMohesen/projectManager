@@ -22,7 +22,7 @@ class TagCreateRequest extends FormRequest
     {
         return [
             'name.required' => 'اسم الوسم مطلوب.',
-            'name.max'      => 'اسم الوسم يجب ألا يتجاوز 100 حرف.',
+            'name.max' => 'اسم الوسم يجب ألا يتجاوز 100 حرف.',
         ];
     }
 }

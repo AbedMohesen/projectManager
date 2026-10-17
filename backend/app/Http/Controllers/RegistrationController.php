@@ -33,25 +33,25 @@ class RegistrationController extends Controller
 
             return response()->json([
                 'message' => 'تم التسجيل لدى المشرف بنجاح.',
-                'data'    => new SupervisorRegistrationResource($registration),
+                'data' => new SupervisorRegistrationResource($registration),
             ], 201);
         } catch (CapacityExceededException $e) {
             $alternatives = $service->getAlternatives($supervisor);
 
             return response()->json([
-                'message'      => $e->getMessage(),
-                'code'         => 'CAPACITY_FULL',
+                'message' => $e->getMessage(),
+                'code' => 'CAPACITY_FULL',
                 'alternatives' => SupervisorProfileResource::collection($alternatives),
             ], 422);
         } catch (AlreadyRegisteredException $e) {
             return response()->json([
                 'message' => $e->getMessage(),
-                'code'    => 'ALREADY_REGISTERED',
+                'code' => 'ALREADY_REGISTERED',
             ], 409);
         } catch (RegistrationPeriodClosedException|SupervisorNotAcceptingException $e) {
             return response()->json([
                 'message' => $e->getMessage(),
-                'code'    => 'REGISTRATION_CLOSED',
+                'code' => 'REGISTRATION_CLOSED',
             ], 422);
         }
     }
@@ -75,7 +75,7 @@ class RegistrationController extends Controller
 
         return response()->json([
             'message' => 'تم إلغاء التسجيل بنجاح.',
-            'data'    => new SupervisorRegistrationResource($cancelled),
+            'data' => new SupervisorRegistrationResource($cancelled),
         ]);
     }
 
@@ -115,7 +115,7 @@ class RegistrationController extends Controller
     {
         $request->validate([
             'supervisor_id' => ['required', 'integer', 'exists:supervisor_profiles,id'],
-            'reason'        => ['nullable', 'string', 'max:100'],
+            'reason' => ['nullable', 'string', 'max:100'],
         ]);
 
         $supervisor = SupervisorProfile::query()->findOrFail($request->input('supervisor_id'));
@@ -129,7 +129,7 @@ class RegistrationController extends Controller
 
         return response()->json([
             'message' => 'تمت إضافتك إلى قائمة الانتظار لدى المشرف.',
-            'data'    => new WaitlistResource($waitlist),
+            'data' => new WaitlistResource($waitlist),
         ], 201);
     }
 

@@ -65,7 +65,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'message' => 'Notification marked as read.',
-            'data'    => new NotificationResource($updated),
+            'data' => new NotificationResource($updated),
             'unread_count' => $this->notificationService->getUnreadCount($request->user()->id),
         ]);
     }
@@ -78,9 +78,9 @@ class NotificationController extends Controller
         $count = $this->notificationService->markAllAsRead($request->user()->id);
 
         return response()->json([
-            'message'       => 'All notifications marked as read.',
+            'message' => 'All notifications marked as read.',
             'updated_count' => $count,
-            'unread_count'  => 0,
+            'unread_count' => 0,
         ]);
     }
 

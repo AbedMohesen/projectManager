@@ -10,10 +10,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Faculty model representing an academic faculty within the university.
  * Source: Database Schema §3.
  *
- * @property int    $id
+ * @property int $id
  * @property string $name
  * @property string $code
- * @property bool   $is_active
+ * @property bool $is_active
  */
 class Faculty extends Model
 {

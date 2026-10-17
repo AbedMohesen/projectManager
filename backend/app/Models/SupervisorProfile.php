@@ -27,7 +27,7 @@ class SupervisorProfile extends Model
     protected function casts(): array
     {
         return [
-            'capacity'                   => 'integer',
+            'capacity' => 'integer',
             'is_accepting_registrations' => 'boolean',
         ];
     }
@@ -98,12 +98,12 @@ class SupervisorProfile extends Model
 
         return $query->where(function (Builder $q) use ($term) {
             $q->where('bio', 'like', "%{$term}%")
-              ->orWhereHas('user', function (Builder $userQuery) use ($term) {
-                  $userQuery->where('name', 'like', "%{$term}%");
-              })
-              ->orWhereHas('tags', function (Builder $tagQuery) use ($term) {
-                  $tagQuery->where('name', 'like', "%{$term}%");
-              });
+                ->orWhereHas('user', function (Builder $userQuery) use ($term) {
+                    $userQuery->where('name', 'like', "%{$term}%");
+                })
+                ->orWhereHas('tags', function (Builder $tagQuery) use ($term) {
+                    $tagQuery->where('name', 'like', "%{$term}%");
+                });
         });
     }
 

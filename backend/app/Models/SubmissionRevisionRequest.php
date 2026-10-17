@@ -20,7 +20,7 @@ class SubmissionRevisionRequest extends Model
     ];
 
     protected $casts = [
-        'status'      => RevisionRequestStatus::class,
+        'status' => RevisionRequestStatus::class,
         'resolved_at' => 'datetime',
     ];
 

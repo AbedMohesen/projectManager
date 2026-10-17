@@ -20,13 +20,21 @@ class SupervisorTest extends TestCase
     use RefreshDatabase;
 
     private User $adminUser;
+
     private User $coordinatorUser;
+
     private User $supervisorUser1;
+
     private User $supervisorUser2;
+
     private User $studentUser;
+
     private SupervisorProfile $profile1;
+
     private SupervisorProfile $profile2;
+
     private Tag $aiTag;
+
     private Tag $webTag;
 
     protected function setUp(): void
@@ -36,47 +44,47 @@ class SupervisorTest extends TestCase
         $this->seed(RoleSeeder::class);
         $this->seed(AcademicStructureSeeder::class);
 
-        $adminRole       = Role::where('name', UserRoleScope::Admin->value)->first();
+        $adminRole = Role::where('name', UserRoleScope::Admin->value)->first();
         $coordinatorRole = Role::where('name', UserRoleScope::Coordinator->value)->first();
-        $supervisorRole  = Role::where('name', UserRoleScope::Supervisor->value)->first();
-        $studentRole     = Role::where('name', UserRoleScope::Student->value)->first();
+        $supervisorRole = Role::where('name', UserRoleScope::Supervisor->value)->first();
+        $studentRole = Role::where('name', UserRoleScope::Student->value)->first();
 
-        $faculty    = Faculty::first();
+        $faculty = Faculty::first();
         $department = Department::first();
 
         $this->adminUser = User::factory()->active()->create([
-            'role_id'          => $adminRole->id,
-            'faculty_id'       => $faculty->id,
+            'role_id' => $adminRole->id,
+            'faculty_id' => $faculty->id,
             'university_email' => 'admin_test@iugaza.edu.ps',
         ]);
 
         $this->coordinatorUser = User::factory()->active()->create([
-            'role_id'          => $coordinatorRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'role_id' => $coordinatorRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'university_email' => 'coordinator_test@iugaza.edu.ps',
         ]);
 
         $this->supervisorUser1 = User::factory()->active()->create([
-            'name'             => 'د. أحمد خليل',
-            'role_id'          => $supervisorRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'name' => 'د. أحمد خليل',
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'university_email' => 'sup1_test@iugaza.edu.ps',
         ]);
 
         $this->supervisorUser2 = User::factory()->active()->create([
-            'name'             => 'د. رامي النجار',
-            'role_id'          => $supervisorRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'name' => 'د. رامي النجار',
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'university_email' => 'sup2_test@iugaza.edu.ps',
         ]);
 
         $this->studentUser = User::factory()->active()->create([
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
             'university_email' => 'student_test@iugaza.edu.ps',
         ]);
 
@@ -84,17 +92,17 @@ class SupervisorTest extends TestCase
         $this->webTag = Tag::create(['name' => 'تطوير الويب']);
 
         $this->profile1 = SupervisorProfile::create([
-            'user_id'                    => $this->supervisorUser1->id,
-            'capacity'                   => 10,
-            'bio'                        => 'أستاذ هندسة برمجيات وتطبيقات ويب سحابية',
+            'user_id' => $this->supervisorUser1->id,
+            'capacity' => 10,
+            'bio' => 'أستاذ هندسة برمجيات وتطبيقات ويب سحابية',
             'is_accepting_registrations' => true,
         ]);
         $this->profile1->tags()->attach($this->webTag->id);
 
         $this->profile2 = SupervisorProfile::create([
-            'user_id'                    => $this->supervisorUser2->id,
-            'capacity'                   => 8,
-            'bio'                        => 'باحث في الذكاء الاصطناعي وتعلم الآلة',
+            'user_id' => $this->supervisorUser2->id,
+            'capacity' => 8,
+            'bio' => 'باحث في الذكاء الاصطناعي وتعلم الآلة',
             'is_accepting_registrations' => false,
         ]);
         $this->profile2->tags()->attach($this->aiTag->id);
@@ -130,7 +138,7 @@ class SupervisorTest extends TestCase
     /** @test */
     public function user_can_filter_supervisors_by_tag(): void
     {
-        $response = $this->getJson('/api/v1/supervisors?tag_id=' . $this->aiTag->id);
+        $response = $this->getJson('/api/v1/supervisors?tag_id='.$this->aiTag->id);
 
         $response->assertOk();
         $data = $response->json('data');
@@ -192,7 +200,7 @@ class SupervisorTest extends TestCase
     {
         $response = $this->actingAs($this->supervisorUser1)
             ->putJson("/api/v1/supervisors/{$this->profile1->id}", [
-                'bio'                        => 'نبذة محدثة عن المشرف',
+                'bio' => 'نبذة محدثة عن المشرف',
                 'is_accepting_registrations' => false,
             ]);
 
@@ -201,8 +209,8 @@ class SupervisorTest extends TestCase
             ->assertJsonPath('data.is_accepting_registrations', false);
 
         $this->assertDatabaseHas('supervisor_profiles', [
-            'id'                         => $this->profile1->id,
-            'bio'                        => 'نبذة محدثة عن المشرف',
+            'id' => $this->profile1->id,
+            'bio' => 'نبذة محدثة عن المشرف',
             'is_accepting_registrations' => false,
         ]);
     }
@@ -286,15 +294,15 @@ class SupervisorTest extends TestCase
             ->assertJsonPath('data.capacity', 15);
 
         $this->assertDatabaseHas('supervisor_profiles', [
-            'id'       => $this->profile1->id,
+            'id' => $this->profile1->id,
             'capacity' => 15,
         ]);
 
         $this->assertDatabaseHas('supervisor_capacity_histories', [
             'supervisor_profile_id' => $this->profile1->id,
-            'old_capacity'          => 10,
-            'new_capacity'          => 15,
-            'changed_by'            => $this->coordinatorUser->id,
+            'old_capacity' => 10,
+            'new_capacity' => 15,
+            'changed_by' => $this->coordinatorUser->id,
         ]);
     }
 
@@ -326,9 +334,9 @@ class SupervisorTest extends TestCase
     {
         SupervisorCapacityHistory::create([
             'supervisor_profile_id' => $this->profile1->id,
-            'old_capacity'          => 10,
-            'new_capacity'          => 15,
-            'changed_by'            => $this->coordinatorUser->id,
+            'old_capacity' => 10,
+            'new_capacity' => 15,
+            'changed_by' => $this->coordinatorUser->id,
         ]);
 
         $response = $this->actingAs($this->studentUser)

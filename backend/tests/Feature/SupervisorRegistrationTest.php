@@ -23,12 +23,19 @@ class SupervisorRegistrationTest extends TestCase
     use RefreshDatabase;
 
     private User $student1;
+
     private User $student2;
+
     private User $student3;
+
     private User $supervisorUser1;
+
     private User $supervisorUser2;
+
     private SupervisorProfile $profile1;
+
     private SupervisorProfile $profile2;
+
     private AcademicTerm $activeTerm;
 
     protected function setUp(): void
@@ -45,94 +52,94 @@ class SupervisorRegistrationTest extends TestCase
         $faculty = Faculty::create(['name' => 'كلية تكنولوجيا المعلومات', 'code' => 'IT', 'is_active' => true]);
         $department = Department::create([
             'faculty_id' => $faculty->id,
-            'name'       => 'قسم علم الحاسوب',
-            'code'       => 'CS',
-            'is_active'  => true,
+            'name' => 'قسم علم الحاسوب',
+            'code' => 'CS',
+            'is_active' => true,
         ]);
 
         // 3. Active Term with Open Registration
         $this->activeTerm = AcademicTerm::create([
-            'name'      => 'الفصل الأول 2026/2027',
+            'name' => 'الفصل الأول 2026/2027',
             'starts_at' => now()->startOfYear(),
-            'ends_at'   => now()->startOfYear()->addMonths(5),
+            'ends_at' => now()->startOfYear()->addMonths(5),
             'is_active' => true,
         ]);
 
         AcademicTermSetting::create([
-            'academic_term_id'      => $this->activeTerm->id,
-            'team_size'             => 5,
+            'academic_term_id' => $this->activeTerm->id,
+            'team_size' => 5,
             'registration_opens_at' => now()->subDay(),
-            'registration_closes_at'=> now()->addDays(10),
+            'registration_closes_at' => now()->addDays(10),
         ]);
 
         // 4. Students
         $this->student1 = User::create([
-            'name'             => 'أحمد طالب',
+            'name' => 'أحمد طالب',
             'university_email' => 'student1@iugaza.edu.ps',
-            'university_id'    => '120200001',
-            'password'         => bcrypt('password'),
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
-            'status'           => UserStatus::Active,
+            'university_id' => '120200001',
+            'password' => bcrypt('password'),
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
+            'status' => UserStatus::Active,
         ]);
 
         $this->student2 = User::create([
-            'name'             => 'محمود طالب',
+            'name' => 'محمود طالب',
             'university_email' => 'student2@iugaza.edu.ps',
-            'university_id'    => '120200002',
-            'password'         => bcrypt('password'),
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
-            'status'           => UserStatus::Active,
+            'university_id' => '120200002',
+            'password' => bcrypt('password'),
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
+            'status' => UserStatus::Active,
         ]);
 
         $this->student3 = User::create([
-            'name'             => 'سعيد طالب',
+            'name' => 'سعيد طالب',
             'university_email' => 'student3@iugaza.edu.ps',
-            'university_id'    => '120200003',
-            'password'         => bcrypt('password'),
-            'role_id'          => $studentRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
-            'status'           => UserStatus::Active,
+            'university_id' => '120200003',
+            'password' => bcrypt('password'),
+            'role_id' => $studentRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
+            'status' => UserStatus::Active,
         ]);
 
         // 5. Supervisors
         $this->supervisorUser1 = User::create([
-            'name'             => 'د. أحمد خليل',
+            'name' => 'د. أحمد خليل',
             'university_email' => 'supervisor1@iugaza.edu.ps',
-            'university_id'    => '9901001',
-            'password'         => bcrypt('password'),
-            'role_id'          => $supervisorRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
-            'status'           => UserStatus::Active,
+            'university_id' => '9901001',
+            'password' => bcrypt('password'),
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
+            'status' => UserStatus::Active,
         ]);
 
         $this->profile1 = SupervisorProfile::create([
-            'user_id'                    => $this->supervisorUser1->id,
-            'capacity'                   => 2, // Capacity = 2
-            'bio'                        => 'مشرف ذكاء اصطناعي',
+            'user_id' => $this->supervisorUser1->id,
+            'capacity' => 2, // Capacity = 2
+            'bio' => 'مشرف ذكاء اصطناعي',
             'is_accepting_registrations' => true,
         ]);
 
         $this->supervisorUser2 = User::create([
-            'name'             => 'د. سارة خضير',
+            'name' => 'د. سارة خضير',
             'university_email' => 'supervisor2@iugaza.edu.ps',
-            'university_id'    => '9901002',
-            'password'         => bcrypt('password'),
-            'role_id'          => $supervisorRole->id,
-            'faculty_id'       => $faculty->id,
-            'department_id'    => $department->id,
-            'status'           => UserStatus::Active,
+            'university_id' => '9901002',
+            'password' => bcrypt('password'),
+            'role_id' => $supervisorRole->id,
+            'faculty_id' => $faculty->id,
+            'department_id' => $department->id,
+            'status' => UserStatus::Active,
         ]);
 
         $this->profile2 = SupervisorProfile::create([
-            'user_id'                    => $this->supervisorUser2->id,
-            'capacity'                   => 5,
-            'bio'                        => 'مشرفة هندسة برمجيات',
+            'user_id' => $this->supervisorUser2->id,
+            'capacity' => 5,
+            'bio' => 'مشرفة هندسة برمجيات',
             'is_accepting_registrations' => true,
         ]);
     }
@@ -153,9 +160,9 @@ class SupervisorRegistrationTest extends TestCase
             ->assertJsonPath('data.student_id', $this->student1->id);
 
         $this->assertDatabaseHas('supervisor_registrations', [
-            'student_id'    => $this->student1->id,
+            'student_id' => $this->student1->id,
             'supervisor_id' => $this->profile1->id,
-            'status'        => 'active',
+            'status' => 'active',
         ]);
     }
 
@@ -164,19 +171,19 @@ class SupervisorRegistrationTest extends TestCase
     {
         // Profile 1 capacity is 2. Fill the 2 slots with student 1 & student 2.
         SupervisorRegistration::create([
-            'student_id'       => $this->student1->id,
-            'supervisor_id'    => $this->profile1->id,
+            'student_id' => $this->student1->id,
+            'supervisor_id' => $this->profile1->id,
             'academic_term_id' => $this->activeTerm->id,
-            'status'           => RegistrationStatus::Active,
-            'registered_at'    => now(),
+            'status' => RegistrationStatus::Active,
+            'registered_at' => now(),
         ]);
 
         SupervisorRegistration::create([
-            'student_id'       => $this->student2->id,
-            'supervisor_id'    => $this->profile1->id,
+            'student_id' => $this->student2->id,
+            'supervisor_id' => $this->profile1->id,
             'academic_term_id' => $this->activeTerm->id,
-            'status'           => RegistrationStatus::Active,
-            'registered_at'    => now(),
+            'status' => RegistrationStatus::Active,
+            'registered_at' => now(),
         ]);
 
         // Student 3 tries to register when capacity is full
@@ -217,11 +224,11 @@ class SupervisorRegistrationTest extends TestCase
     public function student_cannot_register_twice_in_same_term(): void
     {
         SupervisorRegistration::create([
-            'student_id'       => $this->student1->id,
-            'supervisor_id'    => $this->profile1->id,
+            'student_id' => $this->student1->id,
+            'supervisor_id' => $this->profile1->id,
             'academic_term_id' => $this->activeTerm->id,
-            'status'           => RegistrationStatus::Active,
-            'registered_at'    => now(),
+            'status' => RegistrationStatus::Active,
+            'registered_at' => now(),
         ]);
 
         Sanctum::actingAs($this->student1);
@@ -251,9 +258,9 @@ class SupervisorRegistrationTest extends TestCase
             ->assertJsonPath('data.status', 'cancelled');
 
         $this->assertDatabaseHas('supervisor_registrations', [
-            'student_id'    => $this->student1->id,
+            'student_id' => $this->student1->id,
             'supervisor_id' => $this->profile1->id,
-            'status'        => 'cancelled',
+            'status' => 'cancelled',
         ]);
 
         // 3. Register with supervisor 2
@@ -303,7 +310,7 @@ class SupervisorRegistrationTest extends TestCase
 
         $response = $this->postJson('/api/v1/waitlists', [
             'supervisor_id' => $this->profile1->id,
-            'reason'        => 'اكتملت السعة وأرغب بالانتظار',
+            'reason' => 'اكتملت السعة وأرغب بالانتظار',
         ]);
 
         $response->assertStatus(201)
@@ -312,9 +319,9 @@ class SupervisorRegistrationTest extends TestCase
             ->assertJsonPath('data.supervisor_id', $this->profile1->id);
 
         $this->assertDatabaseHas('waitlist', [
-            'student_id'    => $this->student1->id,
+            'student_id' => $this->student1->id,
             'supervisor_id' => $this->profile1->id,
-            'status'        => 'pending',
+            'status' => 'pending',
         ]);
 
         // Check my waitlist endpoint
@@ -332,14 +339,14 @@ class SupervisorRegistrationTest extends TestCase
         $students = [];
         for ($i = 10; $i < 14; $i++) {
             $students[] = User::create([
-                'name'             => "طالب تجريبي {$i}",
+                'name' => "طالب تجريبي {$i}",
                 'university_email' => "teststudent{$i}@iugaza.edu.ps",
-                'university_id'    => "2202000{$i}",
-                'password'         => bcrypt('password'),
-                'role_id'          => $role->id,
-                'faculty_id'       => $this->student1->faculty_id,
-                'department_id'    => $this->student1->department_id,
-                'status'           => UserStatus::Active,
+                'university_id' => "2202000{$i}",
+                'password' => bcrypt('password'),
+                'role_id' => $role->id,
+                'faculty_id' => $this->student1->faculty_id,
+                'department_id' => $this->student1->department_id,
+                'status' => UserStatus::Active,
             ]);
         }
 

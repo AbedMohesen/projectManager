@@ -98,18 +98,18 @@ class RegistrationService
                 ->where('academic_term_id', $activeTerm->id)
                 ->where('status', WaitlistStatus::Pending)
                 ->update([
-                    'status'      => WaitlistStatus::Resolved,
+                    'status' => WaitlistStatus::Resolved,
                     'resolved_at' => now(),
                     'resolved_by' => $student->id,
                 ]);
 
             // Create active registration
             return SupervisorRegistration::create([
-                'student_id'       => $student->id,
-                'supervisor_id'    => $lockedSupervisor->id,
+                'student_id' => $student->id,
+                'supervisor_id' => $lockedSupervisor->id,
                 'academic_term_id' => $activeTerm->id,
-                'status'           => RegistrationStatus::Active,
-                'registered_at'    => now(),
+                'status' => RegistrationStatus::Active,
+                'registered_at' => now(),
             ]);
         });
     }
@@ -125,7 +125,7 @@ class RegistrationService
             ->firstOrFail();
 
         $registration->update([
-            'status'       => RegistrationStatus::Cancelled,
+            'status' => RegistrationStatus::Cancelled,
             'cancelled_at' => now(),
         ]);
 
@@ -208,12 +208,12 @@ class RegistrationService
         }
 
         return Waitlist::create([
-            'student_id'       => $student->id,
-            'supervisor_id'    => $supervisorProfile->id,
+            'student_id' => $student->id,
+            'supervisor_id' => $supervisorProfile->id,
             'academic_term_id' => $activeTerm->id,
-            'reason'           => $reason,
-            'status'           => WaitlistStatus::Pending,
-            'created_at'       => now(),
+            'reason' => $reason,
+            'status' => WaitlistStatus::Pending,
+            'created_at' => now(),
         ]);
     }
 

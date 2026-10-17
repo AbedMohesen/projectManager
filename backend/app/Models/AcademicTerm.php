@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,11 +13,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * AcademicTerm model representing a university term/semester.
  * Source: Database Schema §5.
  *
- * @property int    $id
+ * @property int $id
  * @property string $name
- * @property \Carbon\Carbon $starts_at
- * @property \Carbon\Carbon $ends_at
- * @property bool   $is_active
+ * @property Carbon $starts_at
+ * @property Carbon $ends_at
+ * @property bool $is_active
  */
 class AcademicTerm extends Model
 {
@@ -31,7 +32,7 @@ class AcademicTerm extends Model
 
     protected $casts = [
         'starts_at' => 'datetime',
-        'ends_at'   => 'datetime',
+        'ends_at' => 'datetime',
         'is_active' => 'boolean',
     ];
 

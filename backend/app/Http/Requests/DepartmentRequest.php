@@ -15,12 +15,12 @@ class DepartmentRequest extends FormRequest
     public function rules(): array
     {
         $departmentId = $this->route('department')?->id ?? $this->route('department');
-        $facultyId    = $this->input('faculty_id') ?? $this->route('department')?->faculty_id;
+        $facultyId = $this->input('faculty_id') ?? $this->route('department')?->faculty_id;
 
         return [
             'faculty_id' => ['required', 'integer', 'exists:faculties,id'],
-            'name'       => ['required', 'string', 'max:255'],
-            'code'       => [
+            'name' => ['required', 'string', 'max:255'],
+            'code' => [
                 'required',
                 'string',
                 'max:50',
@@ -28,7 +28,7 @@ class DepartmentRequest extends FormRequest
                     ->where('faculty_id', $facultyId)
                     ->ignore($departmentId),
             ],
-            'is_active'  => ['boolean'],
+            'is_active' => ['boolean'],
         ];
     }
 
@@ -36,10 +36,10 @@ class DepartmentRequest extends FormRequest
     {
         return [
             'faculty_id.required' => 'يرجى اختيار الكلية التابع لها القسم.',
-            'faculty_id.exists'   => 'الكلية المحددة غير موجودة.',
-            'name.required'       => 'اسم القسم مطلوب.',
-            'code.required'       => 'رمز القسم مطلوب.',
-            'code.unique'         => 'رمز القسم مستخدم مسبقاً داخل هذه الكلية.',
+            'faculty_id.exists' => 'الكلية المحددة غير موجودة.',
+            'name.required' => 'اسم القسم مطلوب.',
+            'code.required' => 'رمز القسم مطلوب.',
+            'code.unique' => 'رمز القسم مستخدم مسبقاً داخل هذه الكلية.',
         ];
     }
 }

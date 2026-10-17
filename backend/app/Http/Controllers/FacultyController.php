@@ -45,7 +45,7 @@ class FacultyController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء الكلية بنجاح.',
-            'data'    => new FacultyResource($faculty),
+            'data' => new FacultyResource($faculty),
         ], 201);
     }
 
@@ -76,7 +76,7 @@ class FacultyController extends Controller
 
         return response()->json([
             'message' => 'تم تعديل بيانات الكلية بنجاح.',
-            'data'    => new FacultyResource($faculty),
+            'data' => new FacultyResource($faculty),
         ]);
     }
 

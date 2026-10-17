@@ -3,7 +3,11 @@
 namespace App\Providers;
 
 use App\Enums\UserRoleScope;
+use App\Models\Conversation;
+use App\Models\Message;
 use App\Models\User;
+use App\Policies\ConversationPolicy;
+use App\Policies\MessagePolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -58,5 +62,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('modifyTemplateAfterTeamLock', function (User $user) {
             return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
         });
+
+        Gate::policy(Conversation::class, ConversationPolicy::class);
+        Gate::policy(Message::class, MessagePolicy::class);
     }
 }

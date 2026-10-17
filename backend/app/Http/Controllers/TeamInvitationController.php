@@ -55,7 +55,7 @@ class TeamInvitationController extends Controller
 
             return response()->json([
                 'message' => 'تم إرسال الدعوة إلى الطالب بنجاح.',
-                'data'    => new TeamInvitationResource($invitation),
+                'data' => new TeamInvitationResource($invitation),
             ], 201);
         } catch (NotTeamLeaderException $e) {
             return response()->json(['message' => $e->getMessage()], 403);
@@ -74,7 +74,7 @@ class TeamInvitationController extends Controller
 
             return response()->json([
                 'message' => 'تم قبول الدعوة والانضمام للفريق بنجاح.',
-                'data'    => new TeamMemberResource($member),
+                'data' => new TeamMemberResource($member),
             ]);
         } catch (TeamLockedException|TeamFullException|AlreadyInTeamException|InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -91,7 +91,7 @@ class TeamInvitationController extends Controller
 
             return response()->json([
                 'message' => 'تم رفض الدعوة.',
-                'data'    => new TeamInvitationResource($invitation),
+                'data' => new TeamInvitationResource($invitation),
             ]);
         } catch (InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
@@ -108,7 +108,7 @@ class TeamInvitationController extends Controller
 
             return response()->json([
                 'message' => 'تم إلغاء الدعوة بنجاح.',
-                'data'    => new TeamInvitationResource($invitation),
+                'data' => new TeamInvitationResource($invitation),
             ]);
         } catch (NotTeamLeaderException $e) {
             return response()->json(['message' => $e->getMessage()], 403);

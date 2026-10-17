@@ -22,6 +22,7 @@ class AuthController extends Controller
      * Register a new student account.
      *
      * @operationId auth.register
+     *
      * @response 201 UserResource with token
      */
     public function register(RegisterRequest $request): JsonResponse
@@ -30,7 +31,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء حسابك بنجاح. يرجى انتظار تفعيل الحساب من قِبَل الإدارة.',
-            'data'    => new UserResource($user),
+            'data' => new UserResource($user),
         ], 201);
     }
 
@@ -38,6 +39,7 @@ class AuthController extends Controller
      * Login with university email and password.
      *
      * @operationId auth.login
+     *
      * @response 200 {user, token}
      */
     public function login(LoginRequest $request): JsonResponse
@@ -50,8 +52,8 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'تم تسجيل الدخول بنجاح.',
-            'data'    => [
-                'user'  => new UserResource($result['user']),
+            'data' => [
+                'user' => new UserResource($result['user']),
                 'token' => $result['token'],
             ],
         ]);
