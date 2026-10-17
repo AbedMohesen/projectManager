@@ -84,7 +84,7 @@ export default function EvaluationListPage() {
   const stageList = stages || []
   let totalNumericWeightedScore = 0
   let totalNumericWeight = 0
-  let passedCount = 0
+  let _passedCount = 0
   let evaluatedCount = 0
 
   stageList.forEach((st) => {
@@ -92,7 +92,7 @@ export default function EvaluationListPage() {
     if (ev && ev.status === 'approved') {
       evaluatedCount++
       if (st.evaluation_type === 'pass_fail') {
-        if (ev.pass_fail) passedCount++
+        if (ev.pass_fail) _passedCount++
       } else if (st.evaluation_type === 'numeric' && ev.score_numeric !== null) {
         const score = parseFloat(String(ev.score_numeric))
         const weight = st.weight ? parseFloat(String(st.weight)) : 0
