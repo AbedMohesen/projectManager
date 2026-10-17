@@ -14,6 +14,9 @@ import {
   ShieldCheck,
   UserX,
   FileText,
+  BarChart3,
+  LayoutDashboard,
+  Sparkles,
 } from 'lucide-react'
 import { useMyRegistration, useMyWaitlist } from '@/hooks/useRegistration'
 import { useMyTeam } from '@/hooks/useTeam'
@@ -281,6 +284,72 @@ export default function DashboardPage() {
                 <ArrowLeft className="w-4 h-4 text-teal-700" />
               </Link>
             )}
+          </div>
+        )}
+
+        {/* Phase 1.2.4: Coordinator Analytics Dashboard & Reports (FR-30, FR-30أ, FR-30ج) */}
+        {(isAdmin || roleName === 'coordinator') && (
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 uppercase mb-0.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>التحليلات والمؤشرات الأكاديمية (المرحلة 1.2.4)</span>
+                </div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  مركز تحليلات وتقارير مشاريع التخرج (FR-30)
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  مؤشرات التقدم، نسب الإنجاز، توزيع السعات، والأداء المستخرج مباشرة من الجداول المادية (Materialized Views).
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+              {/* Coordinator Analytics Dashboard */}
+              <Link
+                to="/coordinator/dashboard"
+                className="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <LayoutDashboard className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+                    لوحة تحكم منسق الكلية
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    بطاقات المؤشرات القياسية (KPIs)، مؤشرات السعة الاستيعابية، ونظرة عامة فورية على أداء الفرق الأكاديمية.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 mt-6 pt-4 border-t border-slate-100">
+                  <span>فتح لوحة تحكم المنسق</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </Link>
+
+              {/* Reports & Analytics */}
+              <Link
+                to="/coordinator/reports"
+                className="group bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-4 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    <BarChart3 className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">
+                    منظومة التقارير والتحليلات (FR-30)
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    جداول ورسوم بيانية مفصلة: التقدم، التوزيع، الأداء والدرجات، والنشاط الأكاديمي مع فلترة متقدمة وتحديث مادي.
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700 mt-6 pt-4 border-t border-slate-100">
+                  <span>استعراض التقارير التفصيلية</span>
+                  <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </Link>
+            </div>
           </div>
         )}
 

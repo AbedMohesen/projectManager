@@ -28,6 +28,8 @@ const MeetingsPage               = lazy(() => import('@/pages/meetings/MeetingsP
 const CreateMeetingPage          = lazy(() => import('@/pages/meetings/CreateMeetingPage'))
 const MinutesPage                = lazy(() => import('@/pages/meetings/MinutesPage'))
 const MinutesEditorPage          = lazy(() => import('@/pages/meetings/MinutesEditorPage'))
+const CoordinatorDashboardPage   = lazy(() => import('@/pages/coordinator/CoordinatorDashboardPage'))
+const ReportsPage                = lazy(() => import('@/pages/coordinator/ReportsPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -185,6 +187,24 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['student']}>
                   <InvitationsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Coordinator Analytics Dashboard & Reports (Phase 1.2.4, FR-30, FR-30a, FR-30c) */}
+            <Route
+              path="/coordinator/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={['coordinator', 'admin']}>
+                  <CoordinatorDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/coordinator/reports"
+              element={
+                <ProtectedRoute allowedRoles={['coordinator', 'admin']}>
+                  <ReportsPage />
                 </ProtectedRoute>
               }
             />

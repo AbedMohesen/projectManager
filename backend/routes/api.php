@@ -12,6 +12,7 @@ use App\Http\Controllers\MeetingMinutesController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StageController;
 use App\Http\Controllers\StageDeadlineExtensionController;
 use App\Http\Controllers\StageTemplateController;
@@ -219,4 +220,14 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::get('/meeting-minutes/{minute}', [MeetingMinutesController::class, 'show'])->name('meetingMinutes.show');
     Route::put('/meeting-minutes/{minute}', [MeetingMinutesController::class, 'update'])->name('meetingMinutes.update');
     Route::post('/meeting-minutes/{minute}/supervisor-note', [MeetingMinutesController::class, 'addSupervisorNote'])->name('meetingMinutes.supervisorNote');
+
+    // Phase 1.2.4: Analytical Reports & Coordinator KPIs (FR-30, FR-30a, FR-30c, ADR-018, US-037, US-038, US-083, US-103)
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/kpis', [ReportController::class, 'kpis'])->name('kpis');
+        Route::get('/progress', [ReportController::class, 'progress'])->name('progress');
+        Route::get('/distribution', [ReportController::class, 'distribution'])->name('distribution');
+        Route::get('/performance', [ReportController::class, 'performance'])->name('performance');
+        Route::get('/activity', [ReportController::class, 'activity'])->name('activity');
+        Route::post('/refresh', [ReportController::class, 'refresh'])->name('refresh');
+    });
 });

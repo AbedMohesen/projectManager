@@ -14,6 +14,7 @@ import {
   UserX,
   Layers,
   MessageSquare,
+  BarChart3,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useAuth } from '@/hooks/useAuth'
@@ -57,6 +58,8 @@ export function AdminNav() {
       : []),
     ...(isAdmin
       ? [
+          { name: 'لوحة المنسق', path: '/coordinator/dashboard', icon: LayoutDashboard },
+          { name: 'التقارير والإحصائيات', path: '/coordinator/reports', icon: BarChart3 },
           { name: 'إدارة الفرق', path: '/coordinator/teams', icon: Users },
           { name: 'قوالب المراحل', path: '/coordinator/stage-templates', icon: Layers },
           { name: 'طلبات القفل الناقص', path: '/coordinator/incomplete-locks', icon: FileText },
@@ -67,6 +70,8 @@ export function AdminNav() {
         ]
       : isCoordinator
       ? [
+          { name: 'لوحة المنسق', path: '/coordinator/dashboard', icon: LayoutDashboard },
+          { name: 'التقارير والإحصائيات', path: '/coordinator/reports', icon: BarChart3 },
           { name: 'إدارة الفرق', path: '/coordinator/teams', icon: Users },
           { name: 'قوالب المراحل', path: '/coordinator/stage-templates', icon: Layers },
           { name: 'طلبات القفل الناقص', path: '/coordinator/incomplete-locks', icon: FileText },
