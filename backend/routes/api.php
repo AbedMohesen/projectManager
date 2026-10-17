@@ -6,6 +6,7 @@ use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\CoordinatorTeamController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EvaluationController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MeetingMinutesController;
@@ -229,5 +230,14 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::get('/performance', [ReportController::class, 'performance'])->name('performance');
         Route::get('/activity', [ReportController::class, 'activity'])->name('activity');
         Route::post('/refresh', [ReportController::class, 'refresh'])->name('refresh');
+    });
+
+    // Phase 1.2.5: Official Exports (FR-31a/b/c, ADR-018, Excel Multi-Sheet, Official University PDF)
+    Route::prefix('exports')->name('exports.')->group(function () {
+        Route::match(['get', 'post'], '/grades', [ExportController::class, 'grades'])->name('grades');
+        Route::get('/grades/preview', [ExportController::class, 'gradesPreview'])->name('grades.preview');
+        Route::match(['get', 'post'], '/final-lists', [ExportController::class, 'finalLists'])->name('finalLists');
+        Route::get('/final-lists/preview', [ExportController::class, 'finalListsPreview'])->name('finalLists.preview');
+        Route::match(['get', 'post'], '/audit', [ExportController::class, 'audit'])->name('audit');
     });
 });

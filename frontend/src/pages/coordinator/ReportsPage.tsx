@@ -6,9 +6,9 @@ import {
   Users,
   Award,
   Activity,
-  Download,
   Sparkles,
   FileText,
+  FileSpreadsheet,
 } from 'lucide-react'
 import { AdminNav } from '@/components/layout/AdminNav'
 import { FilterBar } from '@/components/reports/FilterBar'
@@ -113,14 +113,22 @@ export default function ReportsPage() {
               </p>
             </div>
 
-            {/* Export Shortcut (Phase 1.2.5) */}
-            <div className="flex items-center gap-3">
+            {/* Export Shortcuts (Phase 1.2.5) */}
+            <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 to="/coordinator/exports/grades"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors shadow-2xs"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors shadow-2xs"
               >
-                <Download className="w-4 h-4 text-slate-600" />
-                <span>{t('reports.exportGradesBtn', 'تصدير كشوف الدرجات (FR-31)')}</span>
+                <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                <span>كشوف الدرجات (Excel/PDF)</span>
+              </Link>
+
+              <Link
+                to="/coordinator/exports/final-lists"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors shadow-2xs"
+              >
+                <FileText className="w-4 h-4 text-[#1e40af]" />
+                <span>القوائم والتسكين (Excel/PDF)</span>
               </Link>
             </div>
           </div>

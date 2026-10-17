@@ -6,11 +6,13 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "barryvdh/laravel-dompdf": "*",
         "dedoc/scramble": "^0.13.47",
         "laravel/framework": "^11.0",
         "laravel/reverb": "*",
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^2.9",
+        "maatwebsite/excel": "*",
         "predis/predis": "^3.7"
     },
     "require-dev": {
@@ -60,7 +62,7 @@
         }
     },
     "config": {
-        "optimize-autoloader": true,
+        "optimize-autoloader": false,
         "preferred-install": "dist",
         "sort-packages": true,
         "audit": {

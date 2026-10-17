@@ -30,6 +30,8 @@ const MinutesPage                = lazy(() => import('@/pages/meetings/MinutesPa
 const MinutesEditorPage          = lazy(() => import('@/pages/meetings/MinutesEditorPage'))
 const CoordinatorDashboardPage   = lazy(() => import('@/pages/coordinator/CoordinatorDashboardPage'))
 const ReportsPage                = lazy(() => import('@/pages/coordinator/ReportsPage'))
+const ExportGradesPage           = lazy(() => import('@/pages/coordinator/ExportGradesPage'))
+const ExportFinalListsPage       = lazy(() => import('@/pages/coordinator/ExportFinalListsPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -205,6 +207,23 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['coordinator', 'admin']}>
                   <ReportsPage />
+                </ProtectedRoute>
+              }
+            />
+            {/* Exporting Center (Phase 1.2.5) */}
+            <Route
+              path="/coordinator/exports/grades"
+              element={
+                <ProtectedRoute allowedRoles={['coordinator', 'admin']}>
+                  <ExportGradesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/coordinator/exports/final-lists"
+              element={
+                <ProtectedRoute allowedRoles={['coordinator', 'admin']}>
+                  <ExportFinalListsPage />
                 </ProtectedRoute>
               }
             />

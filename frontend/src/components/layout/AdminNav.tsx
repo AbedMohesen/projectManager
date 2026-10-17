@@ -11,6 +11,7 @@ import {
   LogOut,
   Mail,
   FileText,
+  FileSpreadsheet,
   UserX,
   Layers,
   MessageSquare,
@@ -122,10 +123,31 @@ export function AdminNav() {
     ...(isAdmin
       ? [
           {
-            type: 'link' as const,
-            name: 'التقارير والإحصائيات',
-            path: '/coordinator/reports',
+            type: 'group' as const,
+            name: 'التقارير والتصدير',
             icon: BarChart3,
+            items: [
+              {
+                name: 'التقارير والإحصائيات التحليلية',
+                path: '/coordinator/reports',
+                icon: BarChart3,
+                description: 'مؤشرات الإنجاز، توزيع المشرفين، وأداء الفرق',
+              },
+              {
+                name: 'تصدير كشوف الدرجات الرسمية',
+                path: '/coordinator/exports/grades',
+                icon: FileSpreadsheet,
+                description: 'تصدير الدرجات الرقمية المعتمدة بصيغة Excel أو PDF',
+                badge: 'Excel + PDF',
+              },
+              {
+                name: 'تصدير القوائم النهائية والتسكين',
+                path: '/coordinator/exports/final-lists',
+                icon: FileText,
+                description: 'كشوف الفرق المقفلة وتوزيع الطلاب وسعات المشرفين',
+                badge: 'Excel + PDF',
+              },
+            ],
           },
           {
             type: 'group' as const,
@@ -202,10 +224,31 @@ export function AdminNav() {
     ...(isCoordinator
       ? [
           {
-            type: 'link' as const,
-            name: 'التقارير والإحصائيات',
-            path: '/coordinator/reports',
+            type: 'group' as const,
+            name: 'التقارير والتصدير',
             icon: BarChart3,
+            items: [
+              {
+                name: 'التقارير والإحصائيات التحليلية',
+                path: '/coordinator/reports',
+                icon: BarChart3,
+                description: 'مؤشرات الإنجاز، توزيع المشرفين، وأداء الفرق',
+              },
+              {
+                name: 'تصدير كشوف الدرجات الرسمية',
+                path: '/coordinator/exports/grades',
+                icon: FileSpreadsheet,
+                description: 'تصدير الدرجات الرقمية المعتمدة بصيغة Excel أو PDF',
+                badge: 'Excel + PDF',
+              },
+              {
+                name: 'تصدير القوائم النهائية والتسكين',
+                path: '/coordinator/exports/final-lists',
+                icon: FileText,
+                description: 'كشوف الفرق المقفلة وتوزيع الطلاب وسعات المشرفين',
+                badge: 'Excel + PDF',
+              },
+            ],
           },
           {
             type: 'group' as const,

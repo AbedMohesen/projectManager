@@ -71,6 +71,18 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
         });
 
+        Gate::define('exportGrades', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
+
+        Gate::define('exportFinalLists', function (User $user) {
+            return $user->hasRole(UserRoleScope::Coordinator) || $user->hasRole(UserRoleScope::Admin);
+        });
+
+        Gate::define('exportAudit', function (User $user) {
+            return $user->hasRole(UserRoleScope::Admin);
+        });
+
         Gate::policy(Conversation::class, ConversationPolicy::class);
         Gate::policy(Message::class, MessagePolicy::class);
         Gate::policy(Meeting::class, MeetingPolicy::class);
