@@ -32,6 +32,7 @@ const CoordinatorDashboardPage   = lazy(() => import('@/pages/coordinator/Coordi
 const ReportsPage                = lazy(() => import('@/pages/coordinator/ReportsPage'))
 const ExportGradesPage           = lazy(() => import('@/pages/coordinator/ExportGradesPage'))
 const ExportFinalListsPage       = lazy(() => import('@/pages/coordinator/ExportFinalListsPage'))
+const UserGuidePage              = lazy(() => import('@/pages/help/UserGuidePage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -127,6 +128,22 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/guide"
+              element={
+                <ProtectedRoute>
+                  <UserGuidePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/help"
+              element={
+                <ProtectedRoute>
+                  <UserGuidePage />
                 </ProtectedRoute>
               }
             />

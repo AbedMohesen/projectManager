@@ -16,6 +16,7 @@ import {
   Layers,
   MessageSquare,
   BarChart3,
+  BookOpen,
   ChevronDown,
   Menu,
   X,
@@ -545,6 +546,19 @@ export function AdminNav() {
 
           {/* User Profile, Notifications, Logout & Mobile Button */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              to="/guide"
+              className={clsx(
+                'p-2 rounded-xl transition-colors cursor-pointer',
+                location.pathname === '/guide'
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'text-slate-500 hover:text-blue-700 hover:bg-slate-100'
+              )}
+              title="دليل الاستخدام والمساعدة الأكاديمية"
+            >
+              <BookOpen className="w-5 h-5" />
+            </Link>
+
             <NotificationBell />
 
             <div className="text-end hidden sm:block">

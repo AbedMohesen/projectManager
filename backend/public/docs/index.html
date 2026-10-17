@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>توثيق API - منصة إدارة مشاريع التخرج</title>
+  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      background: #f8fafc;
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+    }
+    .topbar {
+      display: none !important;
+    }
+    .swagger-ui .info {
+      margin: 20px 0;
+    }
+    .swagger-ui .info .title {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      color: #1e3a8a;
+    }
+    .swagger-ui .scheme-container {
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+    .custom-header {
+      background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 50%, #0f172a 100%);
+      color: white;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #3b82f6;
+    }
+    .custom-header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .custom-header p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: #bfdbfe;
+    }
+    .custom-badge {
+      background: rgba(255,255,255,0.15);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="custom-header">
+    <div>
+      <h1>منصة إدارة مشاريع التخرج • الدليل البرمجي التفاعلي (OpenAPI 3.0)</h1>
+      <p>Graduation Projects Platform - RESTful API Specification (Phase 1.2.6)</p>
+    </div>
+    <div class="custom-badge">
+      OpenAPI 3.0.3 • v1.0.0
+    </div>
+  </div>
+
+  <div id="swagger-ui"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+  <script>
+    window.onload = function() {
+      SwaggerUIBundle({
+        url: "/docs/openapi.json",
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        plugins: [
+          SwaggerUIBundle.plugins.DownloadUrl
+        ],
+        layout: "StandaloneLayout"
+      });
+    };
+  </script>
+</body>
+</html>

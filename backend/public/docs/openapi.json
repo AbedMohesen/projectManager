@@ -1,0 +1,406 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "منصة إدارة مشاريع التخرج - Graduation Projects Platform API",
+    "version": "1.0.0",
+    "description": "توثيق واجهة البرمجة الكاملة لمنصة إدارة مشاريع التخرج الأكاديمية (الواجهة البرمجية RESTful API)، تشمل الهيكل الأكاديمي، تسجيل المشرفين، تشكيل الفرق والقفل الأكاديمي، سير عمل المراحل والتسليمات والتعديلات، تقييمات الدرجات، الاجتماعات والمحاضر، المراسلات الفورية، التقارير التحليلية المجمعة، وتصدير كشوف Excel المتعددة الأوراق ووثائق PDF الرسمية."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000/api",
+      "description": "بيئة التطوير المحلية (Local Development)"
+    },
+    {
+      "url": "https://staging.projects-platform.edu/api",
+      "description": "بيئة الاختبار والتكامل (Staging Environment)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT / Sanctum Token"
+      }
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "role": { "type": "string", "enum": ["student", "supervisor", "coordinator", "admin"] },
+          "department_id": { "type": "integer", "nullable": true }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": { "type": "string" },
+          "errors": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/auth/login": {
+      "post": {
+        "summary": "تسجيل دخول المستخدم",
+        "tags": ["Auth"],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "نجاح تسجيل الدخول وإرجاع التوكن" },
+          "401": { "description": "بيانات الدخول غير صحيحة" }
+        }
+      }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "summary": "تسجيل حساب طالب جديد",
+        "tags": ["Auth"],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password", "password_confirmation", "department_id"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "minLength": 8 },
+                  "password_confirmation": { "type": "string" },
+                  "department_id": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "تم إنشاء الحساب بنجاح" },
+          "422": { "description": "خطأ في التحقق من صحة المدخلات" }
+        }
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "summary": "استرجاع بيانات المستخدم الحالي وصلاحياته",
+        "tags": ["Auth"],
+        "responses": {
+          "200": { "description": "بيانات المستخدم الحالي والملف الأكاديمي" }
+        }
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "summary": "تسجيل الخروج وإلغاء التوكن الحالي",
+        "tags": ["Auth"],
+        "responses": {
+          "200": { "description": "تم تسجيل الخروج بنجاح" }
+        }
+      }
+    },
+    "/v1/faculties": {
+      "get": {
+        "summary": "استعراض الكليات الجامعية",
+        "tags": ["Academic Structure"],
+        "responses": { "200": { "description": "قائمة الكليات" } }
+      }
+    },
+    "/v1/departments": {
+      "get": {
+        "summary": "استعراض الأقسام الأكاديمية",
+        "tags": ["Academic Structure"],
+        "responses": { "200": { "description": "قائمة الأقسام الأكاديمية التابعة للكليات" } }
+      }
+    },
+    "/v1/academic-terms": {
+      "get": {
+        "summary": "استعراض الفصول الدراسية وفترات التسجيل",
+        "tags": ["Academic Structure"],
+        "responses": { "200": { "description": "قائمة الفصول الدراسية وحالات تفعيلها" } }
+      }
+    },
+    "/v1/supervisors": {
+      "get": {
+        "summary": "استعراض دليل المشرفين الأكاديميين والسعات",
+        "tags": ["Supervisors & Registration"],
+        "parameters": [
+          { "name": "tag", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "accepting", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": { "200": { "description": "دليل المشرفين المتاحين وطاقاتهم" } }
+      }
+    },
+    "/v1/supervisors/{id}": {
+      "get": {
+        "summary": "تفاصيل ملف المشرف الأكاديمي والاهتمامات البحثية",
+        "tags": ["Supervisors & Registration"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "الملف الأكاديمي للمشرف" } }
+      }
+    },
+    "/v1/supervisors/{id}/register": {
+      "post": {
+        "summary": "تسجيل طالب مع مشرف أكاديمي (FR-07)",
+        "tags": ["Supervisors & Registration"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "تم تسجيل الطالب بنجاح" },
+          "422": { "description": "اكتمال السعة أو تجاوز الشروط" }
+        }
+      }
+    },
+    "/v1/registrations/cancel": {
+      "post": {
+        "summary": "إلغاء تسجيل الطالب النشط مع المشرف الحالي",
+        "tags": ["Supervisors & Registration"],
+        "responses": { "200": { "description": "تم إلغاء التسجيل بنجاح وتحديث قائمة الانتظار" } }
+      }
+    },
+    "/v1/teams": {
+      "post": {
+        "summary": "إنشاء فريق مشروع تخرج جديد (FR-11)",
+        "tags": ["Teams & Locking"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "تم إنشاء الفريق وأصبح المنشئ قائداً وعضواً" } }
+      }
+    },
+    "/v1/teams/{id}/invitations": {
+      "post": {
+        "summary": "إرسال دعوة انضمام لطالب مسجل مع نفس المشرف (FR-12)",
+        "tags": ["Teams & Locking"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["student_id"],
+                "properties": { "student_id": { "type": "integer" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "تم إرسال الدعوة" } }
+      }
+    },
+    "/v1/teams/{id}/lock-request": {
+      "post": {
+        "summary": "طلب المشرف للقفل الاستثنائي غير المكتمل (FR-16)",
+        "tags": ["Teams & Locking"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": { "reason": { "type": "string", "minLength": 10 } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "تم رفع طلب القفل الناقص للمنسق الأكاديمي" } }
+      }
+    },
+    "/v1/coordinator/incomplete-locks/{id}/approve": {
+      "post": {
+        "summary": "اعتماد طلب القفل الناقص بواسطة المنسق الأكاديمي",
+        "tags": ["Teams & Locking"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "تم قفل الفريق بنجاح كحالة استثنائية معتمدة" } }
+      }
+    },
+    "/v1/coordinator/teams/{id}/unlock": {
+      "post": {
+        "summary": "فك القفل الاستثنائي لفريق مشروع (FR-17)",
+        "tags": ["Teams & Locking"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["reason"],
+                "properties": { "reason": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "تم فك قفل الفريق وإعادته للتشكيل مع توثيق سجل التدقيق" } }
+      }
+    },
+    "/v1/stages/{id}/submissions": {
+      "post": {
+        "summary": "رفع تسليم مرحلة أكاديمية (ملف PDF، رابط خارجي، أو نص) (FR-19)",
+        "tags": ["Deliverables & Submissions"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "201": { "description": "تم استلام التسليم وتوليد النسخة المعتمدة" } }
+      }
+    },
+    "/v1/stages/{id}/evaluation": {
+      "post": {
+        "summary": "رصد واعتماد تقييم المرحلة الأكاديمية (FR-24, FR-25)",
+        "tags": ["Evaluations & Grading"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "score_numeric": { "type": "number", "minimum": 0, "maximum": 100 },
+                  "is_passed": { "type": "boolean" },
+                  "feedback": { "type": "string" },
+                  "is_published": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "تم رصد التقييم واعتماده" } }
+      }
+    },
+    "/v1/meetings": {
+      "post": {
+        "summary": "جدولة جلسة إشرافية جديدة (FR-27)",
+        "tags": ["Meetings & Minutes"],
+        "responses": { "201": { "description": "تمت جدولة الجلسة الإشرافية وإخطار الأعضاء" } }
+      }
+    },
+    "/v1/meetings/{id}/minutes": {
+      "post": {
+        "summary": "تحرير واعتماد محضر الجلسة الإشرافية (FR-29)",
+        "tags": ["Meetings & Minutes"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "تم حفظ المحضر وتوثيق المهام المنبثقة" } }
+      }
+    },
+    "/v1/reports/kpis": {
+      "get": {
+        "summary": "مؤشرات الأداء الرئيسية للوحة تحكم المنسق الأكاديمي (FR-30ج)",
+        "tags": ["Analytical Reports"],
+        "responses": { "200": { "description": "ملخص مؤشرات الإنجاز، السعات، والمراحل المتأخرة" } }
+      }
+    },
+    "/v1/reports/progress": {
+      "get": {
+        "summary": "تقرير تقدم الفرق الأكاديمية ومعدلات الإنجاز",
+        "tags": ["Analytical Reports"],
+        "responses": { "200": { "description": "قائمة تقدم الفرق والمراحل المجتازة" } }
+      }
+    },
+    "/v1/reports/refresh": {
+      "post": {
+        "summary": "تحديث الجداول المادية المجمعة يدوياً (FR-30ج)",
+        "tags": ["Analytical Reports"],
+        "responses": { "200": { "description": "تم تحديث الجداول المادية بنجاح" } }
+      }
+    },
+    "/v1/exports/grades": {
+      "get": {
+        "summary": "تصدير كشف الدرجات الرسمية (Excel متعدد الأوراق أو PDF رسمي) (Phase 1.2.5)",
+        "tags": ["Exports"],
+        "parameters": [
+          { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["excel", "xlsx", "pdf"] } },
+          { "name": "academic_term_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "department_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "supervisor_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "تحميل الملف المعتمد (Excel بأوراق منفصلة أو PDF بشعار الجامعة)",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "application/pdf": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/exports/grades/preview": {
+      "get": {
+        "summary": "معاينة كشف الدرجات الرقمية قبل التصدير",
+        "tags": ["Exports"],
+        "responses": { "200": { "description": "بيانات الطلاب والدرجات المرجحة ونسب النجاح" } }
+      }
+    },
+    "/v1/exports/final-lists": {
+      "get": {
+        "summary": "تصدير القوائم النهائية المعتمدة وتسكين الفرق (Phase 1.2.5)",
+        "tags": ["Exports"],
+        "parameters": [
+          { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["excel", "xlsx", "pdf"] } },
+          { "name": "academic_term_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "department_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "تحميل مصنف Excel بثلاث أوراق عمل أو وثيقة PDF رسمية",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+              "application/pdf": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/exports/final-lists/preview": {
+      "get": {
+        "summary": "معاينة القوائم النهائية والفرق المقفلة قبل التصدير",
+        "tags": ["Exports"],
+        "responses": { "200": { "description": "بيانات الفرق المقفلة وسعات المشرفين" } }
+      }
+    },
+    "/v1/exports/audit": {
+      "get": {
+        "summary": "تصدير سجل التدقيق الإداري (Audit Logs) (Admin only)",
+        "tags": ["Exports"],
+        "responses": { "200": { "description": "تحميل سجل العمليات الإدارية" } }
+      }
+    }
+  }
+}
